@@ -2,15 +2,15 @@
 
 ## Compare a visual concept
 
-Choose one primary reference when relevant and available. Describe a principle worth adapting, which elements belong to the reference, and how the result will differ. Reuse existing identity before inventing one. For each direction show what the user sees first, what they can do, and what changes after that action. Compare an actual composition rather than a list of colors. For example, a working queue with inline controls favors comparison, while one item at a time favors focused decisions. Choose using the frequency, urgency and cost of mistakes.
+When a reference exists, adapt one relevant principle. Keep current identity and distinguish source material from proposals. Compare how each composition directs attention. Inline controls favor comparisons across a queue. One item at a time favors focused decisions. Weigh frequency, urgency and cost of mistakes.
 
-When a visual preview is available and requested, compare the same content and state at narrow and wide widths. Record a reference to the preview. Label a sketch as a sketch. Never present a text description as a render. Ask for the choice before elaborating dependent screens. Preserve a short path back to the core task.
+For requested previews, hold content and state constant across narrow and wide layouts. Remove lighting, imagery and animation in a second pass. Check that selection and the next action still stand out. Link real previews. Label sketches as sketches.
 
 ## Storyboard motion or depth
 
 Use the least expensive representation that conveys the relationship. A single change of state can use a short transition. An annotated projection over a photo may explain depth. A spatial scene earns its cost when the viewpoint, sequence or object interaction matters.
 
-For each important beat specify trigger, change, duration, interruption, resting state and equivalent text or control. For 3D include viewpoint, lighting, materials, asset source and framing on a narrow screen. Keep meaningful text and actions available outside the render. Example:
+For each beat specify trigger, change, duration, interruption, resting state and equivalent text or control. Include viewpoint, lighting, materials, asset source and mobile framing in 3D. Keep text and actions outside the render.
 
 | Moment | Visible change | Equivalent without motion |
 | --- | --- | --- |
@@ -22,8 +22,8 @@ Name the device class, initial payload and frame budget to test. Mark estimates 
 
 ## Guided practice
 
-If the person only needs to locate a feature, highlight a visible control in observation mode. If they need to practice, simulate the smallest useful change on a fictional item. For each step record the target for narrow and wide layouts, instruction, simulated action, feedback, escape route and focus destination.
+To locate a feature, highlight a visible control in observation mode. For practice, simulate one useful change on a fictional item in isolated memory. For each step record its target on narrow and wide layouts, instruction, action, feedback and focus destination. Offer Back, Skip, Exit and replay.
 
-Example: select a fictional reading goal, mark the sample day in the preview, then leave. The original page, filters and unsaved inputs return unchanged. Replaying begins with a clean example. Opening a real action requires leaving the tutorial and starting it deliberately.
+For example, select a fictional reading goal, mark a sample day and leave. Restore filters, focus and drafts only if still authorized. Replay starts with a clean example. A real action requires leaving the tutorial and starting it deliberately.
 
-Specify the boundary explicitly. The practice view cannot call production handlers, submit real forms, persist progress, enqueue work or emit analytics. A mask over a live submit button alone does not isolate it. If a target is missing or permissions change, skip the affected step or exit safely. Include verification of attempted effects, even if a test double blocks them.
+Block production handlers, real forms, persistence, queued work and analytics. A visual mask alone cannot prevent these. Skip missing targets or exit safely if permissions change. Require zero attempts at real effects, even on Enter, retry, reload or exit. If isolation is uncertain, use a static walkthrough.

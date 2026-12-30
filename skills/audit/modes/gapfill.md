@@ -4,9 +4,8 @@ Trigger: no area argument, codebase exists, AND root AGENTS.md already exists (i
 
 Pre-flight additionally: note root `AGENTS.md`'s path, and list all nested `AGENTS.md` paths (excluding `node_modules` and `.git`) to pass inline.
 
-The main thread does the gap-fill itself, following the GAP-FILL phase in `agent-prompt.md`. The scan reads the whole codebase against the existing docs: for a large repo, offload the reading to a read only `scout` subagent on the cheapest model (Claude Code: `haiku`, not inheriting the session model) that returns a compact map, then work from it; a small repo, read directly. Read `agent-prompt.md` at write time. The inputs to apply: `PHASE=gap-fill`, root AGENTS.md path, nested AGENTS.md paths list.
+Use the evidence rules in `SKILL.md` to compare current paths with the documents. Follow GAP-FILL in `agent-prompt.md` with `PHASE=gap-fill`, root and nested context paths.
 
-After the scan, handle proposals before applying:
-- Nested docs you created for clearly undocumented areas → already written; list them in the relay.
-- `ROOT_GAPS` and `PROPOSED_ADDITIONS` to existing files → ask (`Add them now` / `Show me the diff` / `Skip for now`) exactly as in the area scan; apply with `Edit` (verbatim, no paraphrase) on `Add them now`.
+After the scan:
+- Present warranted new nested files, their parent pointers, `ROOT_GAPS` and `PROPOSED_ADDITIONS` together. Offer `Add them now`, `Show me the diff` or `Skip for now`. Apply only approved additions, preserving the exact text and existing content. Verify before reporting a write.
 - `CONTRADICTIONS` (docs the code disproves) → surface to the engineer, do not auto fix (these touch possibly curated lines). Relay each as "`<doc>` says *X*, but the code/spec shows *Y*" and let them decide (correct it, or update the code). Never silently overwrite.

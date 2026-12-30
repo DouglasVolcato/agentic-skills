@@ -7,9 +7,9 @@ description: "Run /architect when choosing between approaches, designing a featu
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->
-Use the user's language and plain words. Address the reader directly. Recommend a next step and leave its execution to the caller. No dashes or hyphens in prose. Keep code, paths, identifiers and parsed values intact. Ignore `.workflow/runs/` when choosing the docs base.
+Use the user's language and plain words. No dashes or hyphens in prose. Keep code and identifiers intact. Recommend one next step or ask the pending question and stop. Ignore `.workflow/runs/` when selecting the docs base.
 
-For an explicit factory handoff only, give the host a final JSON event with its `id`, `target`, `revision`, this skill's `step` name, `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run` or `skipped`) and relative `artifact` if any. Only a finished step may suggest a `next` skill. The host logs events. Never infer approval or proceed past an open decision.
+Only for a factory handoff, return a final JSON event with host `id`, `target`, `revision`, skill `step`, known `mode` for scope, check or document, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Use an opaque host `question_id` for decisions. Include relative `artifact`, `evidence` paths and prior event IDs in `depends_on` when available. Only finished work may suggest `next` with applicable `next_mode`. Only the host logs or records explicit approval.
 <!-- OUTPUT-STYLE:END -->
 
 ## What this skill does
@@ -41,10 +41,10 @@ Writes no code. Never updates `AGENTS.md`/`CLAUDE.md` (/sync owns that).
 
 ## Subagents (main thread writes; subagents only read, fetch, or cross check)
 
-The main thread runs the conversation and writes the spec; it never hands the writing or any fix to a subagent. Every subagent it spawns is read only and never inherits the session model:
+Keep questions, decisions and writes on the main thread. If suitable read only helpers are available, use them for large scans or authorized research. Otherwise do the work inline. Ask each helper for a compact factual summary.
 
-- **Read the codebase** (cheapest model, Claude Code `haiku`): a read only scan of existing code when the repo is large (ENHANCEMENT/CROSS-CUTTING). Claude Code: the `scout` type. Returns a compact map, never file dumps.
-- **Fetch from the web** (cheapest model, Claude Code `haiku`): the current tool landscape check and the Agent Skill / MCP discovery, both during the design conversation (Stage c), when a decision needs current facts. Claude Code: the `researcher` type. Returns a compact summary, never raw pages.
+- **Codebase scan** for a large enhancement or standard. Trace the active entry point, consumers and relevant conventions.
+- **Research** only during the applicable Stage (c) checks. Product research consent and optional tool discovery are separate.
 - **Cross check the drafted spec** (its primary job is decision completeness: finding values an action must produce whose source the spec never names, and decisions the builder would otherwise invent): a read only pass that reads the finished spec and returns a critique, writing nothing. `/architect` **always asks** whether to run it (never runs or skips it on the engineer's behalf), recommending `Another model` strongly at `GA`/`Beta` (the tiers where these bugs live), offering it at `Alpha`, and recommending `Skip` at `Prototype`; any gap it finds is presented to the engineer with a recommended fix for them to decide, not auto resolved. See *After the spec is written*.
 
 Web fetching happens once, when a decision needs it (the Stage (c) landscape and tool discovery checks). The links it returns go into the spec's References for a human to follow; the AI never fetches them again (not in the cross check, `/develop`, or `/audit`).
@@ -84,7 +84,7 @@ Two independent choices, location (repo shape) and shape (decision size):
 
 ## Portability (any OS, any agent)
 
-- Use `git` and your agent's cross platform file tools. Treat POSIX snippets as examples. Create spec files with the write tool. Bundled paths are relative to this skill. Load the writing guides only at *Write the spec*.
+- Use available history and file tools. Resolve bundled paths relative to this skill. Load the writing guides only at *Write the spec*.
 - If no question picker is available, offer the same options in plain text.
 
 ## Execution
@@ -101,18 +101,18 @@ Wait for the answer; use it as the design topic before pre-flight.
 
 ### Pre-flight (main model)
 
-Run these steps (the `git` commands are literal; everything else uses your agent's file tools):
+Check the current workspace with available project tools.
 
-- **Freshness (teams):** `git fetch` quietly, pick the base branch (`main` if `git rev-parse --verify main` succeeds, else `master`), count commits behind with `git rev-list --count HEAD..origin/<base>`. If >0, warn "pull first" before deciding (a teammate may have added specs or changed this feature).
+- **Freshness (teams).** If the project has a tracked branch, compare the working revision with its actual base using available history. Refresh remote metadata only when authorized. Otherwise use local files and flag any uncertainty that affects the decision. No repository or remote is required.
 - **Resolve the spec location** (`SPEC_DIR`) = the scope workspace mirrored into `docs/specs/`: single repo → `docs/specs/`; monorepo workspace → `docs/specs/<workspace>/`; repo wide → `docs/specs/_root/`. Determine `<workspace>` as the scope does (topic/path/scope row). Create the directory if missing.
 - **Today's date**: use today's date (inject it into the spec).
 - **List existing specs in this location**: files named `NNNN-*.md` plus any `index.md` in `$SPEC_DIR`, for numbering (per location) and related decision detection.
-- **Count source files** (e.g. `.ts`, `.tsx`, `.js`, `.py`, `.go`, `.rs`, `.java`), excluding `node_modules/`, `.git/`, `dist/`. Informs how much code there is to read, and whether to offload that reading to a `scout` subagent.
-- **Read project context**, the source of truth for the stack and community skills: root `AGENTS.md` (fall back to `CLAUDE.md`, else MISSING), plus the nested `<area>/AGENTS.md` for this feature's area if one exists (e.g. `src/auth/AGENTS.md` for an auth feature).
+- **Count source files** using the project's language and layout, excluding vendored, generated and build output. Size the code scan to the feature.
+- **Read project context** from root and applicable nested `AGENTS.md` (legacy fallback `CLAUDE.md`, else MISSING). Confirm current routes, data sources and permissions from active code before treating older specs as descriptions of shipped behavior. Report conflicts between intended and actual behavior.
 - **Locate the linked feature.** Scan the target workspace's scope headings. Open only the matching file. Retain the row and intent, seed Stage (a) from its acceptance criteria and read its effective workflow tier. Without a match, proceed as standalone and defer enrollment.
 - **Build approach.** Prefer the feature override, then root `AGENTS.md`, then scope header. Follow project variants. Otherwise assume Tracer Bullet for production and say so. Order the plan accordingly (thin vertical slices for Tracer Bullet, minimum usable whole for Skateboard, UI shell first for Facade, complete path per phase for Journey).
 - **UI work, including updates.** Read the relevant `design.md` and linked experience brief, or look for `docs/design/<slug>.md` under the resolved base (monorepo: `design/<workspace>/<slug>.md` or `design/_root/<slug>.md`). Honor existing equivalent locations. Reuse only the matching `**Status:** Approved` proposal and its `**Revision:** vN`. A `Proposed` draft is no decision. If the referenced revision is missing, stale or conflicts with the request, pause the affected decision and offer `/design <target>` for review. Never promote a proposal or silently substitute a newer revision. A supplied direction or established UI can suffice without a brief.
-- **(Optional)** list installed skills dirs for availability only (`.claude/skills/`, `.agents/skills/`, `skills/`). Relevance is decided by AGENTS.md plus the feature, not name matching.
+- Optionally list available skill locations. Select by relevance to this project and task.
 
 From the spec list (paths relative to `$SPEC_DIR`):
 - **Next number**: highest existing + 1, zero padded to 4 digits; `0001` if none (an umbrella directory counts as one number). Collision guard (teams): list again `$SPEC_DIR` immediately before you write; if the chosen `NNNN` exists, bump to the next free number. Never overwrite an existing spec; after writing, confirm no concurrent run took the same number.
@@ -124,12 +124,7 @@ From the spec list (paths relative to `$SPEC_DIR`):
 - **Update/supersede detection**: if an existing spec clearly overlaps the topic (same domain, system, decision), before the staged conversation present a decision panel (plain text options where the agent has no picker; the picker adds Other automatically): "I found an existing spec that may overlap: `[path]`, [title]. How should I treat this?", options: **New decision (create a new spec)** · **Update the existing spec in place** · **Supersede it (a new spec replaces it)**. Default to the "(recommended)" option by overlap strength (nearly identical → Update or Supersede; adjacent → New). On update/supersede: set OPERATION, read the existing spec in full, and skip the staged conversation for in place updates.
   - **Assumed spec found**: if the overlapping spec's `**Status**:` is `Assumed`, this is a ratify, not the panel above. Follow *Ratify an assumed decision* (run the design conversation, then either fill in the real content and clear `Assumed`, or supersede if the assumption was wrong).
 
-**Community skills** come from the project's `AGENTS.md`, never a hardcoded name table (names and stacks change). Project wide skills/conventions live in root `AGENTS.md`, area specific ones in the nested `<area>/AGENTS.md` (maintained by `/audit` and `/sync`):
-
-1. Read root `AGENTS.md` and the nested `AGENTS.md` for this feature's area; their `## Agent skills` section lists each installed skill as a bullet with its location and a one line note on what it governs, so you can pick out the relevant ones and their paths directly.
-2. Identify only the skills relevant to *this* feature. Take each relevant skill's path and note from that `## Agent skills` bullet, and open it on demand while writing, only if it materially shapes the decision (see *Write the spec*, item 12). Skip skills the feature doesn't touch.
-3. Available ≠ relevant. You may list the installed skills dirs to see what exists, but relevance comes from the feature plus `AGENTS.md`. If a clearly relevant skill is installed but not yet referenced in `AGENTS.md`, use it anyway and flag (spec Follow-up) that it belongs in the right context file: root if project wide, nested `<area>/AGENTS.md` if area specific.
-4. Whatever the context files show the project already uses (a BaaS, an ORM, a payment provider, an auth library) is what your library/provider recommendation must build on or prefer, not an unrelated external tool. If a genuinely better option isn't installed, note it as a spec Follow-up rather than silently assuming it.
+**Community skills.** Read the `## Agent skills` pointers in applicable context files. Open only installed skills that materially inform this feature. Respect existing project choices. Flag relevant installed skills missing from context for `/audit` or `/sync`. A proposed replacement needs a clear reason, migration impact and agreement before it can govern the spec.
 
 **Workflow skills** (never community skills): `workflow`, `scope`, `audit`, `design`, `architect`, `develop`, `check`, `test`, `document`, `debug`, `sync`.
 
@@ -148,7 +143,7 @@ Write the spec yourself. No delegation or new research while drafting. Now read 
 - `CROSS-CUTTING` → `agent-modes/cross-cutting.md`
 
 Then write the spec, applying:
-- `agent-prompt.md`: adopt the persona. Apply common instructions, Steps 0 and 0b, expert rules and report format. At Instructions by mode use only the selected file. Fill the placeholders from the inputs below.
+- `agent-prompt.md`: apply the common instructions, Steps 0 and 0b, expert rules and report format. Use only the chosen mode file. Fill the placeholders from the inputs below.
 - `spec-template.md`: use the section structure between the template markers. Trailing notes are guidance. Use the resolved location, shape and initial status per Expert rules. Never edit the template.
 
 **References and links: reuse the Stage (c) `REFERENCES_LEVEL`; do not fetch now.** Write the `## References` section and `(basis: ...)` citations at that level, per *On sourcing & citations* in `agent-prompt.md`. The Stage (c) checks ran once; reuse only the links they confirmed, and cite any unverified source by name with no URL. Only if Stage (c) never ran (e.g. the documentation path), present the References consent panel now (recommended pick `No references, keep it clean`) and set `REFERENCES_LEVEL` to `none` or `sources` (`sources+links` is not offered, no fetch is available at write time).
@@ -167,17 +162,17 @@ The inputs to apply (you already have them from the design conversation and pre-
 5. Existing spec list (filenames + first line of each)
 6. Related spec paths (flagged in pre-flight)
 7. The resolved spec location (`$SPEC_DIR`), next number, and shape: a single file `$SPEC_DIR/NNNN-title.md`, or a directory `$SPEC_DIR/NNNN-title/` (`index.md` + `rationale.md`, plus child specs for an umbrella). Umbrella: write the named child decisions; any inventory/audit goes in `rationale.md`, never in `docs/scope/`, never loose in the code tree. Only the `index.md` carries a `**Status**:` line (it mirrors the feature); child specs omit the lifecycle Status (spec content governed by the umbrella)
-8. Source file count (whether there's code to read; for a large ENHANCEMENT/CROSS-CUTTING codebase, offload the reading to a `scout` subagent per *Subagents* and write from its map)
+8. Source file count and any relevant evidence from a code scan.
 9. Operation: `create` | `update` | `supersede`
 10. Today's date (from pre-flight)
 11. Documentation context (if the "already built" path ran: the engineer's free text answers about why this was chosen, alternatives, and tradeoffs)
-12. Community skills relevant to this feature (identified from `AGENTS.md`, per pre-flight): open a skill file on demand, only if it materially shapes this decision; its conventions are authoritative when consulted. Name each in the `## Decision` **Implementation skills** field.
+12. Relevant installed skills and paths. Name those that informed the design in `## Decision` under **Implementation skills**.
 
 ---
 
 ### After the spec is written
 
-Once the spec file exists, read `internal/after-subagent.md` and follow it for checking the spec yourself, reviewing it yourself, confirmation, status ratification, scope linking, and the final spoken summary. Do not read it before you write the spec.
+Once the spec exists, read `internal/after-subagent.md` for review, confirmation, status, scope linking and summary. Keep confirmation tied to the exact draft. Before a targeted edit, reread the current record to preserve concurrent changes.
 
 ### Update / Supersede path
 

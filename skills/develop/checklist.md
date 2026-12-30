@@ -1,6 +1,6 @@
 # UI Accessibility and Token Checklist
 
-Loaded by /develop (UI track) during Phase 5. Work through each section. Items marked **required** must pass before the skill is complete. Best effort items should be completed where scope allows. The requirements are the same on every platform; build them with the platform's own semantic primitives and accessibility API (on web that is semantic HTML plus ARIA; mobile toolkits expose the same ideas their own way).
+Apply in Phase 5 to relevant states. Verify with native semantics and accessibility tools where available. Identify any required check lacking evidence.
 
 ---
 
@@ -9,7 +9,7 @@ Loaded by /develop (UI track) during Phase 5. Work through each section. Items m
 - [ ] Every interactive element is reachable and operable without a pointer (keyboard on web/desktop, the platform's assistive navigation on mobile), in reading order
 - [ ] Primary activation and dismissal work (activate a control, dismiss/close an overlay)
 - [ ] Composite widgets (tabs, listboxes, menus, radio groups) are navigable per the platform's guidance for that pattern
-- [ ] No focus trap except inside a modal/dialog, where a trap is required
+- [ ] Trap focus only in modal dialogs. Keep nonmodal panels escapable.
 - [ ] After an action removes the focused element, focus moves to a logical next target, never lost
 
 ## Focus visibility (required)
@@ -28,7 +28,7 @@ Loaded by /develop (UI track) during Phase 5. Work through each section. Items m
 ## Labels and accessible names (required)
 
 - [ ] Every input control has an associated, persistent label (a placeholder is not the only label)
-- [ ] Icon only controls carry an accessible name describing the action (e.g. "Close")
+- [ ] Icons, counts and repeated controls have meaningful accessible names including item context where needed.
 - [ ] Meaningful images carry a description of content and purpose (not the filename, not "image of"); a linked image describes its destination
 - [ ] Decorative images and icons are hidden from assistive tech
 
@@ -38,29 +38,27 @@ Loaded by /develop (UI track) during Phase 5. Work through each section. Items m
 - [ ] Toggle/disclosure controls expose their expanded/collapsed state and, where supported, what they control
 - [ ] Regions that update dynamically announce through the platform's live region mechanism, at the right urgency (alert for errors, status for non urgent)
 - [ ] Controls that are disabled, required, or invalid expose that state, and an invalid field is tied to its error message
-- [ ] Elements that only add noise for assistive tech (decorative, or duplicating visible text) are hidden from it
+- [ ] Visual copies do not repeat focus stops or announcements. Every original destination stays reachable.
 
 ## Colour contrast (required)
 
 - [ ] Normal text (< 18pt / < 14pt bold): contrast ratio ≥ 4.5:1 against background
 - [ ] Large text (≥ 18pt / ≥ 14pt bold): contrast ratio ≥ 3:1 against background
 - [ ] Control boundaries (input borders, button outlines, focus indicators): ≥ 3:1 against adjacent colours
-- [ ] Placeholder text: technically exempt but aim for ≥ 4.5:1 for usability
-- [ ] Information is never conveyed by colour alone, always paired with text, icon, or shape
+- [ ] Placeholder text remains readable and never replaces an input label.
+- [ ] Selection and feedback survive forced colors and missing visual effects. Provide a visible cue beyond color.
 
-## Modal and dialog (required when applicable)
+## Modal dialogs (required when applicable)
 
 - [ ] The overlay exposes its dialog role and an accessible name (its visible title), and a description if present
 - [ ] Focus moves into the overlay when it opens, to the first control or the dialog itself
 - [ ] Focus is trapped inside while open
 - [ ] It can be dismissed the platform's way (e.g. Escape on web)
-- [ ] Focus returns to the trigger that opened it on close
+- [ ] Focus returns to the trigger on close, or to the next logical target if it disappeared.
 
 ## Token discipline (required)
 
-- [ ] No raw colour literals in new files
-- [ ] No raw size values for spacing, padding, margin, gap, font size, line height, radius, or shadow that duplicate a token (exception: a genuine one off constant)
-- [ ] All values reference the design system's tokens
+- [ ] Repeated values use real theme tokens. No raw colors in components. Tokens may define literal values.
 - [ ] Missing roles are resolved in the actual theme. Unresolved conflicts are reported, never hidden behind a placeholder.
 
 ## Responsive (required for responsive UI)
@@ -71,9 +69,8 @@ Loaded by /develop (UI track) during Phase 5. Work through each section. Items m
 - [ ] Images do not overflow their container
 - [ ] Data heavy content has a small screen strategy (scroll, card layout, etc.)
 
-## Loading and error states (required when applicable)
+## States and recovery (when applicable)
 
-- [ ] Loading state is implemented, no blank space while data loads
-- [ ] Error state is implemented, message is visible and actionable
-- [ ] Empty state is implemented, message explains why and what to do
-- [ ] States are visually distinct from each other and from the populated state
+- [ ] Loading, rejection, success and unknown outcomes have distinct accessible feedback.
+- [ ] Empty data, no matches and invalid input offer the right recovery. Completed tasks signal completion.
+- [ ] Returning, switching themes or changing language preserves permitted context. Changing accounts clears private state.

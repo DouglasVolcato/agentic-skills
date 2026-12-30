@@ -9,6 +9,8 @@ test('plugin and distribution point at the same eleven independent skills', () =
   const pkg = JSON.parse(load('package.json'));
   assert.equal(manifest.name, pkg.name);
   assert.equal(manifest.version, pkg.version);
+  assert.ok(load('CHANGELOG.md').includes('## ' + pkg.version));
+  assert.ok(load('README.md').includes('Versão ' + pkg.version));
   assert.equal(manifest.repository, pkg.homepage);
   const dir = new URL('../' + manifest.skills, import.meta.url);
   assert.deepEqual(readdirSync(dir).sort(), skills);
@@ -17,6 +19,32 @@ test('plugin and distribution point at the same eleven independent skills', () =
     const body = load(folder + 'SKILL.md');
     assert.equal(body.split(/\r?\n/)[1], 'name: ' + skill);
     assert.ok(load(folder + 'agents/openai.yaml').includes('$' + skill));
+  }
+});
+
+test('optional instructions resolve inside the distributed skill', () => {
+  function* markdown(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) yield* markdown(new URL(entry.name + '/', dir));
+      else if (entry.name.endsWith('.md')) yield readFileSync(new URL(entry.name, dir), 'utf8');
+    }
+  }
+  const reference = /`((?:modes|approaches|internal|ui|flow|templates|agent-modes|patterns|scripts)\/[a-z0-9-]+\.(?:md|mjs))`/g;
+  for (const skill of skills) {
+    const folder = 'skills/' + skill + '/';
+    for (const body of markdown(new URL('../' + folder, import.meta.url))) {
+      for (const [, path] of body.matchAll(reference))
+        assert.ok(load(folder + path).trim().length, folder + path);
+    }
+  }
+});
+
+test('all skills preserve the factory handoff and leave tool selection to the host', () => {
+  for (const skill of skills) {
+    const entry = load('skills/' + skill + '/SKILL.md');
+    for (const field of ['id', 'target', 'revision', 'step', 'question_id', 'next_mode'])
+      assert.ok(entry.includes('`' + field + '`'), skill + ' missing ' + field);
+    assert.doesNotMatch(entry, /\bnpx skills\b|\bgh pr (?:edit|create)\b|\bonly required CLI\b|\bClaude Code:/i);
   }
 });
 

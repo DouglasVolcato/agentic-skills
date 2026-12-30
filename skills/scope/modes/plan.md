@@ -2,7 +2,7 @@
 
 ### Step 1: Locate the scope; greenfield / brownfield / monorepo
 
-Detect (skip `node_modules/` and `.git/`): source files (any `.ts`, `.tsx`, `.js`, `.py`, `.go`, `.rs`; presence ⇒ brownfield, none ⇒ greenfield); root `AGENTS.md`; existing scope under `docs/scope/` (`scope.md`, or `index.md` + epic files; monorepo: `docs/scope/<workspace>/`), noting the shape.
+Inspect the active workspace for product code, entry points, manifests, root `AGENTS.md` and scope shape (single, epic or workspace). Exclude dependencies, generated files and version history. A scaffold alone tells little about implemented features.
 
 Read exactly one route file before continuing to Step 2:
 
@@ -16,13 +16,11 @@ Do not read the other plan route files unless the classification changes. After 
 
 Infer dimensions from the idea, approved discovery decisions and `AGENTS.md`. Reuse prior answers. Resolve only remaining decisions affecting this slice in panels of up to four questions per round. Do not cap rounds or invent missing requirements.
 
-Cover at least these dimension groups (a checklist of what to reach, not an order to recite; add product specific dimensions freely):
+Consider only relevant decisions. Keep the smallest useful delivery explicit.
 
-- **Product & business**: MVP boundary (smallest version delivering the core value; most important); primary audience (only if unclear); monetization (free / subscription / one time / usage based / ads / none yet; shapes billing features); success metric (signups, activation, revenue; informs analytics features); hard constraints (deadline, budget, team size, compliance scope; shape phasing and weights).
-- **Capabilities**: the cross cutting capabilities the product plausibly needs, by type (e.g. authentication, multi tenant orgs, payments/billing, email/notifications, file/media upload, search, realtime, admin panel, public API), as a multi select. Confirm in scope this slice vs deferred; each selected becomes one or more features. Name capabilities, never the implementing tool.
-- **Cross cutting & go to market** (routinely forgotten, in the plan from day one): SEO (public/marketing pages, metadata, sitemap, structured data, social cards, SSR/SSG needs; skip for purely internal/auth walled apps); performance (Core Web Vitals targets, caching, expected load); analytics & tracking (product analytics, error monitoring, conversion events); accessibility (WCAG target); internationalization (languages/locales, RTL); legal/compliance (cookie consent, privacy/terms, GDPR/CCPA, age gating).
-
-Each "yes" becomes its own feature or folds into a relevant feature's acceptance criteria seeds (e.g. "SEO metadata present" on each public page; cookie consent its own feature).
+- Who needs it, in what situation, and what proves they succeeded? Distinguish first use, empty data, no matching results, completed work, an exhausted limit or denied access only where the next action changes.
+- What is outside the MVP? Which roles, revenue model, permissions, shared data or integrations materially change the slice?
+- Which constraints affect access, discovery, performance, privacy, languages or operation? Include them in the relevant acceptance seeds. Reserve a feature for a distinct outcome.
 
 ### Step 3: Choose the build approach (decision panel)
 
@@ -53,8 +51,8 @@ No approach starts a feature slice before the ground it stands on exists (workin
 From the answers, produce the feature list: foundations first (Step 4), then slices, then explicitly deferred nice to haves. Per feature:
 
 - Keep features small: one page or one cohesive unit each (a listing, a product page, and a cart are three features, not one "storefront"); split anything spanning unrelated screens.
-- **Intent (1 to 2 lines)**: what it is and why it matters.
-- **Done when line (acceptance criteria seeds)**: one compact `Done when:` line of observable outcomes (e.g. "user can filter the list and the URL reflects it; empty and error states render"). Seeds, not a spec; `/architect` grows them into the spec's full requirements and acceptance criteria. Load bearing outcomes only.
+- **Intent** (one or two lines). Name the profile, situation and first useful action. Keep each audience's goal clear even at a shared destination.
+- **Done when**. Use one `Done when:` line with an observable result and any material exception. A search with no matches offers filter adjustment. A completed journey shows its outcome. Leave detail to `/architect`.
 - **Workflow tier** (only when it differs from the project default set in Step 5b): `Prototype` / `Alpha` / `Beta` / `GA`, from this feature's risk, scope, and compliance sensitivity. Most features inherit the project default; tag a feature (e.g. `· GA`) only when it warrants more or less rigor than the rest. Higher tier → more likely `Needs spec: yes`.
 - **Approach (optional per feature override)**: defaults to inherit. Only when genuinely best built differently, run a Build approach panel for THAT feature: `(recommended) inherit the project default` on top, plus the named approaches (Tracer Bullet · Skateboard · Facade (prototype grade) · Journey) as overrides; same panel and no hardcoded tool conventions as Step 3, tag and precedence rules per Step 3.
 - **Needs spec?**: the invent test: would building it require a decision the engineer hasn't made? Yes for a provider/library choice, a data model, a cross cutting pattern, the design system, a whole page/screen with no spec yet, or behavior that is not trivial (search, filtering, recommendations). No only for genuinely pure implementation an existing `design.md`/spec/convention covers. Unsure → yes; an unflagged decision is the expensive miss. `GA`/`Beta` tier → almost always yes.
@@ -95,7 +93,7 @@ Citations are gated by Step 6b: ask that panel first (or confirm the chosen leve
 ### Step 6b: References consent (one panel, covers sources AND links)
 
 Ask ONE consent question governing both the `(basis: …)` citations and any reference links (one clear ask, not two). Panel; record the outcome as the References level:
-- question: "Add a References section to the scope (where the recommendations come from, and optionally links)? The intent and reasoning stay either way. The links option runs a subagent that web searches and fetches pages to confirm official docs and standards, which costs some extra tokens."
+- Ask in the user’s language about sources, explaining that verifying links involves external lookups.
 - header: "References"
 - options:
   - `No references, keep it clean (recommended)`
@@ -106,12 +104,7 @@ No references (or no answer): no `## References` section, no `(basis: …)` cita
 
 Sources only (or the agent has no web tools): wherever the scope recommends something the engineer didn't dictate (phasing choice, order rationale, a suggested capability, a `Needs spec` flag, a tier call), append a short `(basis: …)`: a project source (`your AGENTS.md`, a spec, the existing stack) or a named practice (`vertical slices ship real value early`, `foundations before features`, `data model is the costliest thing to redo`); inline you have no web tools, so name the source or practice, never a URL. Add a `## References` section naming *Project sources* (verifiable) and *Practices & standards* (named); no Links group, no subagent. Done.
 
-Sources plus web verified links: as Sources only, then verify the links with a read only web subagent (it only fetches; you do the writing), so links are confirmed, never fabricated:
-- Spawn a read only `researcher` subagent (capability first). `model`: the cheapest tier; do not inherit the session model (Claude Code: the `researcher` type pins `haiku` and carries the web tools; a light model elsewhere) · `description: "Scope: verify reference links"`
-- Tools: `Read`, `WebSearch`, `WebFetch` (no `Edit`; it does not write)
-- `prompt`: the scope recommendations and the candidate sources. Job: confirm each load bearing `(basis: …)` is sound; where a canonical source is worth linking (an official doc, a named standard/practice), web search and fetch to confirm it exists and says what's claimed; return only the compact list of verified links (title + URL), or "none verified". Never invent a URL. Keep it lean.
-- Then YOU (main thread) write the `## References` *Links* group from that verified list (web verified only, else "none verified"); the fetch happens once here, and nothing fetches these links again afterward. They are for a human to follow.
-- No web tools or subagents: degrade to the Sources only behavior.
+Sources plus web verified links: if authorized, verify official sources against the recommendation, inline or with a read only helper. Include only confirmed links in `## References`. If access is missing, fall back to Sources only and state the limitation.
 
 ### Step 7: Report and hand off
 

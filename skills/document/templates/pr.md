@@ -1,6 +1,6 @@
 # PR Template
 
-Produce a title and body. Always return both as text (the skill shows them in the chat). Touch `gh` only per **GH_ACTION**: `none` → chat only; `gh pr create` → create the PR with this body; `gh pr edit` → update the existing PR's body. Never invent a different gh command.
+Return the title and full body in chat. Follow the publication boundary in `SKILL.md`.
 
 ## Title
 
@@ -25,7 +25,7 @@ One line, imperative mood, ≤ 72 chars. Match the project's commit convention i
 ## How to test / verify
 
 - <the steps or commands a reviewer runs to confirm it works>
-- <what they should observe>
+- <observed results, expected behavior for remaining checks, any coverage gaps>
 
 ## Risk & rollout
 

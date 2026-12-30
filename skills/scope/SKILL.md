@@ -7,24 +7,24 @@ description: "Run /scope to brainstorm web products, SaaS ideas or features, com
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->
-Use the user's language and plain words. Address the reader directly. Recommend a next step and leave its execution to the caller. No dashes or hyphens in prose. Keep code, paths, identifiers and parsed values intact. Ignore `.workflow/runs/` when choosing the docs base.
+Use the user's language and plain words. No dashes or hyphens in prose. Keep code and identifiers intact. Recommend one next step or ask the pending question and stop. Ignore `.workflow/runs/` when selecting the docs base.
 
-For an explicit factory handoff only, give the host a final JSON event with its `id`, `target`, `revision`, this skill's `step` name, `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run` or `skipped`) and relative `artifact` if any. Only a finished step may suggest a `next` skill. The host logs events. Never infer approval or proceed past an open decision.
+Only for a factory handoff, return a final JSON event with host `id`, `target`, `revision`, skill `step`, known `mode` for scope, check or document, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Use an opaque host `question_id` for decisions. Include relative `artifact`, `evidence` paths and prior event IDs in `depends_on` when available. Only finished work may suggest `next` with applicable `next_mode`. Only the host logs or records explicit approval.
 <!-- OUTPUT-STYLE:END -->
 
 ## What this skill does
 
-Help choose what to build and in what order. Respond in the user's language. Keep the plan small using `scope-template.md`. Each feature starts with its entry command. On spec capture, `/architect` adds milestones and links the spec. Atomic build tasks belong there.
+Help choose what to build and in what order. For each relevant profile, link a verifiable situation to the first useful action and observable completion. Carry these into intent and `Done when:` in `scope-template.md`. Keep each feature small with one entry command. `/architect` adds the spec and milestones.
 
 ## Asks vs acts
 
-Senior product engineer. Same infer / ask / recommend discipline as `/architect`: INFER what the idea states (category, obvious capabilities); ASK what cannot be inferred across business, product, go to market in batched rounds (up to 4 questions per round; see Decision panels); RECOMMEND build approach, build order, the workflow tier (project default and any per feature override), which need a spec (expert calls: present them, let the engineer override).
+Infer what follows from the request. Ask only what changes the choice, up to four questions per round. Recommend an approach, build order, default workflow tier, exceptions and missing decisions. Reuse prior answers.
 
 Never pick tools: no provider, library, ORM, host, or BaaS chosen or named; that is `/architect`'s job per feature in the spec. A feature implying a tool choice is exactly `Needs spec: yes`. Keep the scope tool agnostic so it doesn't rot.
 
 ## Decision panels (every user facing choice)
 
-Every choice is an options panel, never a neutral menu: 2 to 4 concrete options real to this product; exactly one marked `(recommended)` in the user's language with a one line why (make the call, let them override). Never add your own Other option, the picker appends a free text Other automatically; offer free text yourself only in a plain text fallback with no picker. Capability first: use the agent's picker (`AskUserQuestion` on Claude Code), else the same options as plain text; batched rounds same rule, up to 4 per round.
+For open choices, compare two to four concrete options in the user's language, recommend one with a reason and allow a custom answer. Use a picker when available or plain text. Never infer approval.
 
 ## Artifact ownership
 
@@ -47,7 +47,7 @@ Workflow tier (one rigor dial per feature, `Prototype` · `Alpha` · `Beta` · `
 - **After `/develop`** (the verification tail): `Prototype` = nothing (rely on `/develop`'s own build time self check); `Alpha` = `/check verify`; `Beta` = `/check verify` + `/test`; `GA` = adds a fresh model `/check review` + `/document`.
 - **What closes `done`** (the last required stage marks it): `Prototype` → `/develop` (build + self check); `Alpha` → `/check verify`; `Beta`/`GA` → `/test`. An `Assumed` spec never blocks `done`; it stays flagged as owing ratification (`/architect`) at every tier.
 
-Artifact base: `docs/` by default; if `docs/` is a published docs site (`docusaurus.config.*`, `.vitepress/`, `mkdocs.yml`, Astro Starlight, or Nextra detected), use `.workflow/` (`.workflow/scope/…`). Always follow whichever base already exists (paths here assume `docs/`).
+Use the established workspace base. Default to `docs/` or use `.workflow/` if docs are published. Examples assume `docs/`.
 
 Concurrency: shared across sessions and teammates. Read again immediately before writing; surgical edits only (append rows in order, reconcile changed cells, never rewrite the file); flag rather than clobber unexpected state; append with the next free numbers so adders don't collide.
 
@@ -55,9 +55,9 @@ Concurrency: shared across sessions and teammates. Read again immediately before
 
 - `scope-template.md`: format rules, At a glance table, per feature sections (heading + intent + Done when + checkbox tasks + pointer line), brownfield enrollment and epic split shapes, the `## /scope complete` report block. Read it when writing the scope and the report.
 
-## Portability (any OS, any agent)
+## Portability
 
-Any Agent Skills client on macOS, Linux, Windows. Detection snippets are POSIX reference; use your agent's cross platform file tools. Planning runs inline; the two subagents below (Step 1 brownfield code scan, Step 6b sourcing) are optional and capability first, degrade to inline. No interactive picker: ask every panel as plain text, same options.
+Use available file and search capabilities. Work inline if optional helpers are unavailable. Keep discovery conversational.
 
 ## Execution
 

@@ -1,30 +1,23 @@
 # Audit Writing Guide (main thread)
 
-You, the main thread, follow this to write the `AGENTS.md` files. ALL_CAPS placeholders are the inputs you gathered in `pre-flight` and the question rounds (listed in each phase mode file). You do the writing; the only subagent is a read only `scout` that maps a large codebase on the cheapest model.
+Write the `AGENTS.md` context yourself. Use the inputs gathered in pre-flight and the selected phase. Base paths and context on the actual workspace.
 
----
+For existing features trace an active entry point through the current handler or component, access rules, data source and dependent surfaces. Check registered routes, imports, flags and relevant tests. Treat specs, old pages, screenshots and test fixtures as clues. Distinguish a mock from an enforced rule. Report source evidence separately from runtime observations. If an old path is unreachable or has a replacement, name both and report the contradiction. Never infer that an unavailable route was removed from an incomplete scan.
 
-You are running /audit in **PHASE** mode. Use your Read, Bash, Write, and Edit tools freely.
+For UI locate applicable design briefs, `design.md`, actual theme and shared components. Record durable paths, permission boundaries and available checks in the nearest context only when evidenced and missing. Skip generated output and `.workflow/runs/`. Never copy personal data, secrets or run logs into context.
 
-For the area being mapped, locate any existing design brief directory, `design.md`, actual theme and shared components. Note durable pointers, permission boundaries and commands for UI checks in the nearest context only when evidenced and missing. Distinguish proposed concepts from shipped behavior. Skip generated output and `.workflow/runs/`. Never copy personal data, credentials or run logs into context.
+## Canonical context and optional compatibility
 
-## Canonical context file: AGENTS.md (+ a CLAUDE.md pointer)
-
-Durable context goes in `AGENTS.md` (root or `<area>/AGENTS.md`), tool agnostic, read by every agent. For each `AGENTS.md`, create a sibling `CLAUDE.md` importing it via Claude Code's `@` directive (other tools read AGENTS.md directly). `@AGENTS.md` resolves relative to its CLAUDE.md, so a nested CLAUDE.md imports its sibling nested AGENTS.md:
+Use `AGENTS.md` at root and in relevant areas. Create a sibling `CLAUDE.md` pointer only when the project uses that convention or the engineer requests it. For a missing pointer, use the sibling import:
 
 ```markdown
-# CLAUDE.md
-
-This project's context for all AI tools lives in [AGENTS.md](./AGENTS.md).
-Claude Code loads it via the import below:
-
 @AGENTS.md
 ```
 
 Hard rules:
 - Never overwrite an existing `AGENTS.md` (possibly authored by the user or another tool). Create only when missing; otherwise propose additions via the diff format.
 - `CLAUDE.md` only ever holds the pointer; never duplicate AGENTS.md content into it.
-- Migration (when told `MIGRATE=yes`): copy the legacy `CLAUDE.md` content verbatim into a new `AGENTS.md`, then replace `CLAUDE.md` with the pointer above. Never discard curated content.
+- On explicitly approved migration only, copy legacy content verbatim into a missing `AGENTS.md`. Verify the saved copy and unchanged original before replacing the latter with the pointer. Stop on a conflict.
 - A `CLAUDE.md` pointer that already points to AGENTS.md stays untouched.
 
 ## Stamp what you write, so curated content is knowable
@@ -50,11 +43,11 @@ Three rules bind every skill that touches them. Never overwrite curated prose in
 
 What `/audit` does with them (every phase that writes or audits root):
 
-- **Creating root** (greenfield, whole-repo): populate `## Stack` from the architecture spec if it exists (source of truth, even on greenfield with no code), else the code/manifest, else `<to be filled>`. Seed `## Build approach` from the scope header if one exists (name + one line principle), else `<TBD, set by /scope>`.
+- **Creating root** (greenfield, whole-repo): mirror the active architecture spec in `## Stack` or use observed code and manifests if no decision exists. Identify discrepancies separately. Mirror the scope's build approach or use `<TBD, set by /scope>`. Use existing workspace paths under the project's artifact base, including directory specs with `index.md`.
 - **`## Git`** (from the git integration question): write the engineer's choice as a small block, e.g. `- integration: on` / `- branch prefix: feat/` / `- commit: per-milestone`, or just `- integration: off`. Absent means off. A recorded preference, not a mirrored source of truth; `/develop` reads it to branch and commit, `/document` to gate the PR.
 - **Auditing existing root** (gap-fill): either field missing or placeholder → ROOT_GAPS; either field contradicting its source → CONTRADICTIONS.
 
-This keeps the `/architect → /audit` handoff order-independent: root absorbs the decided stack whenever audit runs.
+A planned stack and a deployed implementation can differ. Attribute each claim to its evidence.
 
 ## Phase
 
@@ -109,19 +102,19 @@ New project, possibly just scaffolded from its chosen stack (there may be a mani
 
 **Step 1: Minimal discovery**
 
-With your file tools, list the top couple of project levels (excluding `.git`); read the manifest if present (language, package manager). Check `docs/specs/` for numbered specs (`NNNN-*.md`); if an architecture spec exists (`## Proposed stack` section), read it: the stack is decided, use it for `## Stack`, no placeholders, never contradict it. Check `docs/scope/` (or `.workflow/scope/`): if the scope header records a build approach, capture it verbatim as the `## Build approach` seed; else `<TBD, set by /scope>`.
+Read the actual scaffold and manifests. Locate the active architecture decision under the chosen artifact base and the scope header. Apply the mirrored fields rules above.
 
 **Step 2: Create root AGENTS.md**
 
-Use the template below. `## Stack`: spec, else findings, else `<to be filled>`. `## Build approach`: scope header, else `<TBD, set by /scope>`. `## Rules`: base on SELECTED_PATTERNS (Read it if given as a path); if "Other" free text was chosen, include it verbatim, never interpret or reformat it; append ADDITIONAL_STANDARDS as extra bullets at the end.
+Use the template below. Base `## Rules` on chosen standards only. Adapt any selected preset to the confirmed language and architecture. Preserve custom text verbatim. Include tooling and Git choices where made.
 
-If `INSTALLED_SKILLS_OR_NONE` is provided, write a `## Agent skills` section (template above): ONE bullet per skill, `- [<skill>](<skills-dir>/<skill>/): `<owner>/<repo>`, <what it covers>`, so a later skill loads only the ones it needs, never a dense line of names. Detect the project's real skills directory (`.claude/skills/` on Claude Code, `.agents/skills/` on other agents, or plain `skills/`) for the link; never hardcode a Claude only path, since every tool reads this file. Keep `<owner>/<repo>` on each bullet as the tool agnostic identity. If `DECLINED_TOOLS_OR_NONE`, add a compact `Declined: <tool>, <tool>` line (nothing to load, so no location; stops a later `/audit` or `/architect` offering again it). If `MCP_SERVERS_OR_NONE`, add a compact `MCP servers: <server> (connected|recommended)` line. Project wide tech at root; area specific at that area's nested doc.
+In any new context record confirmed discovery outcomes under `## Agent skills` using the template. Link only verified installed locations relative to the context file. Keep separate compact lines for explicit declines and verified connections. Omit unavailable candidates and deferred choices. Put shared items at root and local ones in their area's context.
 
 Monorepo: keep root to monorepo wide concerns (the workspace tooling, meaning the monorepo's package manager and task runner, shared standards, a `## Context files` section pointing at each workspace's nested doc); per app stack does not go in root.
 
 **Step 2b: Per workspace nested AGENTS.md (monorepo only)**
 
-If `MONOREPO_OR_NO` is `yes`: for each workspace (`apps/*`, `packages/*`), read its manifest. Even with no features built, the scaffold declares the workspace's stack and commands; capture them so `/architect` and `/develop` read them from the workspace's own doc (not root). Write `<workspace>/AGENTS.md` with the nested template (`## Stack` from its manifest, `## Commands` from its scripts, scoped to the workspace, e.g. a filtered dev command like `<pkgmgr> --filter <name> dev`, root `## Rules` inherited by reference), the sibling `<workspace>/CLAUDE.md` pointer, and a pointer under root's `## Context files`. Skip an empty workspace with no manifest.
+For each workspace with a manifest, use the nested template. Record stack and commands from that manifest and inherit shared rules by reference. Link it from root. Preserve any existing context.
 
 **Step 3: Report** (format at the bottom); list every per workspace doc created.
 
@@ -133,11 +126,10 @@ A codebase exists but no AGENTS.md. Explore enough to write an accurate root AGE
 
 **Step 1: Discover**
 
-With your file tools, list the project tree a few levels deep, skipping vendored/generated dirs (`.git`, `node_modules`, `.next`, `dist`, `build`). Read whichever exist:
-- `package.json` / `pyproject.toml` / `Cargo.toml` / `go.mod`: stack and deps
-- `.github/workflows/`: CI and deploy patterns
-- Main entry point (`src/index.*`, `main.*`, `app.*`, `server.*`)
-- Test config (`jest.config.*`, `pytest.ini`, `vitest.config.*`)
+Inspect a few levels of the tree, excluding generated and vendored directories. Read relevant items:
+- Manifests, configuration, dependencies, deployment and automation definitions.
+- Executable entry points, routes, components, rules and storage boundaries for representative active flows.
+- Tests and runner configuration, distinguishing assertions from observed results.
 - All existing `AGENTS.md` (excluding `.git`); for each nested one found (not the root), add a pointer line under `## Context files` when writing root: `- [<path>](<path>): <one-line description inferred from the file's ## Overview section>`.
 
 **Step 2: Extract durable knowledge**
@@ -148,9 +140,9 @@ Stack, runtime, framework; daily commands (install, dev, build, test); conventio
 
 **Step 4: Create nested AGENTS.md**
 
-Monorepo (`MONOREPO_OR_NO` = yes): don't judge or deep scan. Every workspace (`apps/*`, `packages/*`) gets a light stub `AGENTS.md` at its root (`## Stack` + `## Commands` from its manifest, scoped, e.g. `<pkgmgr> -F <name> …`, plus a one line overview), the sibling `CLAUDE.md` pointer, and a root `## Context files` pointer. Deep conventions come later via `/audit <workspace>`. A doc buried below a workspace root with no root doc: follow the relocation rule the main agent surfaced. Skip the judgment step below.
+Monorepo: create light workspace stubs from manifests as in Step 2b. Mark unexamined behavior as unknown. Deep conventions belong to `/audit <workspace>`. Follow the workspace relocation rule for existing context.
 
-Single repo: identify the major areas/modules (e.g. `src/auth`, `src/payments`, `src/api`); judge each. Warrants a nested doc: distinct conventions, not obvious rules, local commands, external integrations, or gotchas a developer must know before touching it. Does not: a simple module with no surprises, or root already covers it (skip; never one per folder). For each warranted area: write `<area>/AGENTS.md` with the nested template, its sibling `<area>/CLAUDE.md` pointer, and one pointer line in root's `## Context files` via Edit:
+Single repo: create area context only for distinct conventions, commands, integrations or constraints. Preserve existing documents. Link each one under `## Context files`:
 ```
 - [<area>/AGENTS.md](<area>/AGENTS.md): <one-line description>
 ```
@@ -185,7 +177,7 @@ If no gaps: `ROOT_GAPS: none`. Keep the exact text to insert so you can apply it
 
 Warrant (own patterns, not obvious rules, local commands, or constraints a developer needs to know first) vs not (a simple CRUD module with no surprises, or already well covered by root AGENTS.md).
 
-- Missing + warranted → create with the nested template, then add a pointer to root AGENTS.md (all root modifications via Edit): `## Context files` holding only a placeholder comment (`<!-- ... -->`) → replace the comment line with the pointer; existing entries → append the pointer line; section absent → add the section and pointer before `## specs` (or at the end if no specs section).
+- Missing and warranted → create the area context and propose its pointer in root `## Context files` under `ROOT_GAPS`. Skip an existing pointer. Include an absent section with the proposal.
 - Missing + not warranted → note why in the report and skip.
 - Exists → propose additions only (never overwrite), via the diff format below.
 
@@ -208,13 +200,13 @@ With your file tools, list the project tree a few levels deep, skipping vendored
 **Step 3: Find four kinds of finding**
 
 - (a) Global facts missing from root: a daily command, stack element, project wide rule, or the build approach (in the scope header but absent from root) that's true but unrecorded. Collect each as a `ROOT_GAPS` line (exact markdown + target section); apply only with the engineer's permission (the gap handling step in `modes/gapfill.md`), never silently, since a root line may be curated.
-- (b) Undocumented areas: a major area with distinct conventions/gotchas and no nested AGENTS.md. Create the nested doc (nested template + sibling CLAUDE.md pointer) and add its root pointer line via Edit (safe to do directly: creating, not overwriting).
+- (b) Undocumented areas with distinct conventions. Propose the nested context and parent pointer together. Apply only on confirmation.
 - (c) Stale/incomplete nested docs: an existing nested AGENTS.md missing something now true of its area. Return as `PROPOSED_ADDITIONS`; do NOT edit it yourself.
 - (d) Contradictions: a doc states something the codebase or its governing records disprove (documented test runner or framework isn't the one used; `## Stack` conflicts with the architecture spec; `## Build approach` differs from the scope header; a documented command no longer exists). Worse than a gap: the docs are actively wrong. Collect each as a `CONTRADICTIONS` entry naming the doc, what it says, and what the code/spec/scope actually shows; surface to the human, never fix automatically (the line may be curated).
 
 Be conservative: flag only durable findings you're confident about; when unsure, leave it. Do not flag implementation detail, TODOs, or anything that churns.
 
-**Step 4: Report** (format at the bottom). Put (a) under `Root gaps flagged`, (c) under `Proposed`, (d) under `Contradictions`, and list (b), the nested docs you created, under `Written`.
+**Step 4: Report** (format below). Put (a) under `Root gaps flagged`, (b) and (c) under `Proposed`, (d) under `Contradictions`. Report actual writes after approved changes only.
 
 ---
 
@@ -225,10 +217,10 @@ Be conservative: flag only durable findings you're confident about; when unsure,
 
 ## Stack
 
-- **Language / Runtime**: <e.g. TypeScript, Node 20>
-- **Framework**: <e.g. Next.js 14, Express>
-- **Key dependencies**: <3 to 5 most important>
-- **Package manager**: <npm / pnpm / yarn / pip / cargo>
+- **Language / Runtime**: <observed or decided versions>
+- **Framework**: <when applicable>
+- **Key dependencies**: <what each governs>
+- **Package manager**: <when applicable>
 
 ## Build approach
 
@@ -258,12 +250,12 @@ Be conservative: flag only durable findings you're confident about; when unsure,
 
 ## Specs
 
-Stored in `docs/specs/`. Format: `docs/specs/NNNN-title.md`.
+<Path to this workspace's spec directory and active decisions, if present.>
 
 ## Rules
 
 <Conventions that apply everywhere, from pattern presets and/or discovered from code.
-  For greenfield: paste the selected pattern conventions here.
+  For greenfield: include the chosen conventions applicable to the actual stack.
   For whole-repo: extract what you observe in the code.
   Keep this to 5 to 10 bullet points max.>
 
@@ -277,7 +269,7 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title.md`.
 <Then, only if present, a compact line each (a declined tool has nothing to load, and an MCP
   server is a connected service with no local file, so both stay lines, not bullets):
   `Declined: <tool>, <tool>` (offered before, not wanted; keep so a later /audit or /architect
-  does not offer it again) · `MCP servers: <server> (connected), <server> (recommended)`>
+  does not offer it again) · `MCP servers: <server> (connected)`>
 
 ## Context files
 
@@ -333,7 +325,7 @@ _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a 
 
 ## Proposed diff format (when a file already exists)
 
-Do not overwrite. Output this block and stop:
+For an existing file, present the following proposal before any edit. Apply only with authorization per phase.
 
 ```
 PROPOSED_ADDITIONS for <file path>:

@@ -11,7 +11,5 @@
 - **Interface Segregation**: prefer small, focused interfaces over large ones. Callers depend only on methods they use.
 - **Dependency Inversion**: high level modules depend on abstractions, not concretions. Wire dependencies at the composition root via constructor injection.
 - No service locator or global registry. Dependencies are explicit in constructors.
-- Classes are small (aim for under 200 lines). If a class grows beyond that, look for a responsibility to extract.
-- Favour composition over inheritance beyond one level deep.
-- Name classes after what they do, not what they extend (`UserRepository`, not `AbstractBaseUserImpl`).
+- Extract unrelated responsibilities as they appear. Name classes for the work they do.
 - Tests inject fakes or stubs via constructor. No patching of globals or module internals.

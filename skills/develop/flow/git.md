@@ -1,16 +1,16 @@
 # Develop: git handling (read only when git integration is on)
 
-Read this only when the nearest `AGENTS.md` `## Git` block says `integration: on`. Absent or `off` → do no active git; the engineer manages branches and commits, and the read only freshness checks still apply. Git is the one hard dependency; skip silently if there is no repo.
+Use this guide only with `integration: on` in the nearest `AGENTS.md` Git settings. Otherwise leave branch and commit operations to the engineer. If Git is unavailable, report the missing integration and continue independent work.
 
 Read the setting: `integration`, `branch prefix` (default `feat/`), `commit` (`per-milestone` default, `end-of-build`, or `manual`). Local ops (branch, commit) are offers with a recommendation; **push and PR always confirm** (outward) and PR is `/document`'s job, not this skill's.
 
-**Ensure a repo exists first.** If integration is on and the project is not yet a git repo (`git rev-parse` fails), run `git init` before any branch or commit, and stage what is already there for the first commit. `/audit` normally does this the moment integration is turned on; this is the backup for a project that reached a build without it.
+If integration is enabled but there is no repository, offer initialization. Stage only approved paths for this task. Never include unrelated files or secrets.
 
 ## Branch (before building, in the freshness & collaboration check)
 
-- On the default branch (`main`/`master`) → **offer to branch** (recommended): `<prefix><feature-slug>` from the scope feature name (kebab case; e.g. `feat/accounts-sign-in`). Never build on the default branch.
+- On the project's default branch, offer a feature branch such as `<prefix><feature-slug>`. Follow the project's branch policy and respect the engineer's choice.
 - On a feature branch already → reuse it; do not create another.
-- Resuming a half built feature (Step 3) → check out that feature's branch first if it exists and you are not on it.
+- On resumption, verify the intended branch and any outstanding edits before an authorized switch.
 - Use the change type for the prefix when it is not a feature (`fix/`, `refine/`), else the setting's default.
 
 ## Commit (as milestones land, per the `commit` setting)

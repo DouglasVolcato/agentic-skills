@@ -1,30 +1,24 @@
-# Architect Subagent Mode: cross cutting
+# Architect mode for a shared standard
 
 ### CROSS-CUTTING mode
 
-You are defining a standard pattern that every file in the codebase must follow. This is about ending inconsistency, not fixing a broken system or choosing a stack. The output is a precise, enforceable definition of the one right way to do this thing.
+Define an enforceable convention in the affected areas. Identify which differences cause real problems and which reflect legitimate local needs.
 
 **Step 1: Sample the current state**
 
-Using your file tools, list a sample of the codebase's source files (e.g. `.ts`, `.tsx`, `.js`, `.py`, `.go`), excluding `node_modules/` and `.git/`; enough to see the competing patterns (around 50 files is plenty). Read 4 to 6 representative files showing the current inconsistency, not the whole codebase: enough to identify the competing patterns, not a full audit. Also read RELATED_SPEC_PATHS if any exist.
+Read related specs and representative live callers in each affected area, excluding generated and vendored code. Trace each distinct pattern to its consumer.
 
 **Step 2: Characterise the inconsistency**
 
-Establish: the 2 to 3 competing patterns currently in use (a concrete example of each); which is closest to correct, and why; what breaks or degrades when they coexist (different error shapes reaching the client, log noise, type errors, inconsistent behaviour under the same conditions).
+Show an example of each current pattern. Name the consequences of keeping or changing it, such as inconsistent results in two views or missing error information.
 
 **Step 3: Define the standard with precision**
 
-A standard is only useful if a developer can apply it unambiguously on a Monday morning. Define:
-
-1. **The canonical pattern**: one concrete code example (pseudocode or actual) showing the right way
-2. **What it replaces**: explicitly list the patterns that are now wrong
-3. **Enforcement mechanism**: pick the strongest feasible one:
-   - Lint rule / linter plugin (best, enforced automatically, fails CI)
-   - Compile time type or abstract base class (good, compile time enforcement)
-   - PR template checklist (weak, relies on humans)
-   - Review convention (weakest, no automation)
-4. **Exceptions**: state explicitly when the standard does not apply, if ever. "No exceptions" is a valid answer.
-5. **Rollout**: one of: enforce immediately for new code only (existing violations tracked as debt) / single migration PR / gradual file by file migration
+1. **Canonical pattern**. Show one concrete example, in code or pseudocode.
+2. **Replaces**. Name the affected patterns and callers.
+3. **Enforcement**. Choose a check that can detect a violation in this stack. Explain where it runs, its limits and any manual review needed.
+4. **Exceptions**. State when the standard does not apply.
+5. **Rollout**. Define the order of adoption and how to track remaining instances.
 
 **Step 4: Identify 2 to 3 options**
 
@@ -40,13 +34,13 @@ For each: describe the approach, its enforcement strength, and the realistic bla
 
 Standard format. Include a `## Standard definition` section after `## Rationale`:
 
-```markdown
+````markdown
 ## Standard definition
 
 **Canonical pattern**:
 ```<language>
-// The one right way, concrete example
-```
+// Example for this codebase
+````
 
 **Replaces**:
 - <Pattern A that is now wrong (one line)>

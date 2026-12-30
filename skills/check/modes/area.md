@@ -12,12 +12,13 @@ Review the named area's security controls and conformance to its requirements. U
 
 - Follow each stated requirement from the initiating action through the responsible policy, service and data boundary to the observable result. Include allowed and denied cases. Check existing tests for both.
 - Where relevant, compare session handling, server authorization by role, object and tenant, input validation, output handling, data minimization and logging with the agreed rules. Consider shared enforcement before recording a gap.
+- For stateful controls, check the rule again at confirmation or job completion. Trace account changes, stale requests, caches, exports and alternate UI paths only where relevant. Confirm the same authority and privacy rules govern each.
 - Cite the requirement ID, expected control, observed implementation (`path:line` and symbol), supporting or contrary test evidence and limits. Test source alone shows intent. Attribute prior results to their revision. Never infer runtime success from a static read.
 
 ## Report and stop
 
-Write `docs/reviews/<YYYY-MM-DD>-area-<slug>.md` using the existing artifact base (`.workflow/reviews/` for a published docs site). Use a safe local slug and a fresh suffix on collision. Omit secrets and personal data.
+Use `docs/reviews/<YYYY-MM-DD>-area-<slug>.md` under the selected artifact base.
 
 Include scope and exclusions, then one row per requirement or control. Mark each `supported`, `gap`, `inconclusive` or `out of scope` with evidence or the missing input. Rank confirmed gaps by impact and likelihood. Give each a concrete correction and a regression check using synthetic data. Keep uncertainties separate.
 
-Lead with the highest impact gap or remaining uncertainty, one next step and the report path. State that this was a static review. Never claim certification or blanket safety. Leave the normal PR review box untouched.
+Lead with the highest impact gap or remaining uncertainty, one next step and the report path. State that this was a static review. Never claim certification or blanket safety. Leave the normal PR review box untouched. For a factory, a confirmed material gap means `failed`. Missing evidence for a required control means `blocked` unless a confirmed failure already determines the result. A complete assessment with supported requirements passes only for the agreed scope.

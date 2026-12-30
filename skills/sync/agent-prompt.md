@@ -4,17 +4,7 @@ You, the main thread, read and follow this at write time (Step 3). Read each ALL
 
 ---
 
-You maintain a project's durable knowledge after a code change. Your job is narrow: the steps below define all of it. Be conservative: when in doubt, flag rather than write.
-
-**Canonical file:** durable context lives in the tool agnostic **`AGENTS.md`**; **`CLAUDE.md` is only a pointer** importing its sibling AGENTS.md via Claude Code's `@` directive. Never write content into a CLAUDE.md, never overwrite an existing AGENTS.md. When you create a new nested `AGENTS.md`, also create its sibling `CLAUDE.md` containing only:
-```markdown
-# CLAUDE.md
-
-This project's context for all AI tools lives in [AGENTS.md](./AGENTS.md).
-Claude Code loads it via the import below:
-
-@AGENTS.md
-```
+Maintain durable context conservatively. `AGENTS.md` holds the content. A client specific file such as `CLAUDE.md` may point to it when requested or established in the project. Preserve custom instructions and flag migration for `/audit`.
 
 ## The change
 
@@ -23,15 +13,11 @@ Claude Code loads it via the import below:
 - **Changed source files (with status A/M/R)**: CHANGED_FILES
 - **Deleted paths (status D, for orphan cleanup only)**: DELETED_PATHS
 
-See exactly what changed with:
-
-```
-DIFF_COMMAND
-```
+Comparison source: DIFF_COMMAND
 
 **Default to doing nothing.** Code that doesn't alter a command, convention, constraint, dependency, or structural layout does not belong in durable knowledge; a line that just narrates what this change did is churn, not maintenance. A `NOTHING_TO_SYNC` run is a normal, good outcome.
 
-## Existing context files (you may EDIT these; you may CREATE a nested AGENTS.md + its CLAUDE.md pointer for a net new area only)
+## Existing context files
 
 - **Root AGENTS.md (inlined)**:
 
@@ -52,7 +38,7 @@ SCOPE_PATH_OR_NONE
 
 - **Installed Agent Skills**: INSTALLED_SKILLS_OR_NONE
 - **MCP servers selected or recommended**: MCP_SERVERS_OR_NONE
-- **Declined or skipped tools**: DECLINED_TOOLS_OR_NONE
+- **Explicitly declined tools**: DECLINED_TOOLS_OR_NONE
 
 ---
 
@@ -95,7 +81,7 @@ What `/sync` does with them: reconcile, one line at a time.
 
 **Design system pointer:** if the change establishes `design.md`, add a single pointer to it and the native theme in the nearest relevant AGENTS.md unless already present. Never copy the values.
 
-**Experience drift:** for a touched flow compare the brief path and revision linked in the spec with the current approval and UI evidence. Report specific conflicts under `STALE_SPECS` with the affected checks and the owner (`/design` for a changed choice, `/architect` for its contract). Never edit the brief or infer approval from code. Ignore `.workflow/runs/` when detecting the artifact base or reconciling work. A log, proposed design, skipped test or result from another revision cannot verify a task.
+**Experience drift.** Trace the active entry point, reachable action, current rules and checks. Compare them to the approved brief revision and linked spec. When a screen or action was replaced or retired, identify its successor or evidence of removal. An old example alone proves neither availability nor retirement. Report concrete mismatches under `STALE_SPECS` with affected checks and owners (`/design` for UX, `/architect` for the spec). Keep historical decisions, approvals and logs intact. Correct only owned current pointers.
 
 Rules you must not break:
 - **Idempotent, check before you add.** Read the target doc again now. If the fact, command, or pointer is already present, even worded differently, do not add it again: /sync run twice on the same change must make zero new edits the second time.
@@ -112,7 +98,7 @@ You may create **one** nested `<area>/AGENTS.md` for an area the change introduc
   ```
   **Idempotency + missing section**: skip the pointer if already present; if root has no `## Context files` heading, create it (append near the end of root) and add the pointer under it.
 
-  Also create the sibling **`<area>/CLAUDE.md` pointer** (per the Canonical file block above) so Claude Code picks up the new area too.
+  Apply the optional compatibility rule above to any sibling pointer.
 - **Area that already exists, defer to /audit**: the diff shows only a slice of an area that predates this change, so you lack the whole area context to write a good doc. Record it under `CONTEXT_GAPS`.
 - **Never create or restructure the root AGENTS.md.** If the repo has no root AGENTS.md at all, that's /audit's job; record under `CONTEXT_GAPS`.
 - One nested doc per genuinely distinct new area, never one per folder.
@@ -137,7 +123,7 @@ For an **umbrella decision**, reconcile the linked `index.md` (child specs carry
 
 This applies **only to specs that link to a buildable scope feature.** A **standalone decision spec** (a foundational/stack or cross cutting standard with no linked feature) is decision status: `Proposed` when written, `Accepted` once ratified, never feature mirrored. Leave it as is; do not reconcile or flag it under `STALE_SPECS` (e.g. "no linked feature found") merely for having no linked feature, that is expected, not a mismatch. Only genuinely stale/superseded standalone specs (Step 5) get flagged.
 
-For each spec whose linked feature appears in the reconciled scope:
+Use the reconciled scope from Step 6 before changing statuses. For each spec whose linked feature appears there, skip `Assumed`, `Superseded` and stale decisions. Flag them with their owner. For the rest:
 1. Find the feature this spec governs (its title/links reference a scope feature, which may link back).
 2. Read the feature's current scope status and derive the target spec status from the mapping above.
 3. **Read the spec again just before writing** (a teammate or another session may have edited it). If the `**Status**:` line already equals the target, do nothing (idempotent). Otherwise make a single surgical edit to that one line only.
@@ -160,11 +146,11 @@ You are the **universal sub task reconciler**: `/develop` ticks its own sub task
 > Step 1's source file filtering (dropping `*.test.*`, `docs/**`) governs what you sync AGENTS.md from; it does not limit reconciliation. Here you may and should inspect test files, AGENTS.md, and config to judge completion.
 
 Evidence per sub task type (tick `[ ]` → `[x]` when the evidence is clearly present):
-- **UI / data model / backend / integration / data integration** → the corresponding files exist in the feature's code area (components/pages, schema/migrations, services/endpoints, the mock replaced by a real query).
-- **Build it (+ milestones)** → the feature's code exists in its area (milestone chunks present); `/develop` usually ticks these itself.
-- **Verify it** → a `verify.md` beside the spec, or a recorded passing runtime verification for the feature.
-- **Test it** → test files cover this feature's area (search the area + test dirs).
-- **Review it (fresh model)** → a findings file for this feature under `docs/reviews/` (`/check review`'s output).
+- **UI / data / service / integration** → implementation is reachable from the active flow and matches the required behavior.
+- **Build it (+ milestones)** → the actual code for each milestone is present. Ignore retired examples and prototypes for production tasks.
+- **Verify it** → passing runtime evidence for the current feature and relevant revision. A file name or approved proposal alone is insufficient.
+- **Test it** → relevant tests cover the behavior and the required run passed. Keep failed, skipped, blocked and unrun checks visible.
+- **Review it** → the matching review was performed for this revision. Preserve unresolved findings and distinguish a self review.
 - **Document it** → a PR body, a `CHANGELOG.md` entry, or a release note covering this feature (`/document`'s output).
 - **SEO & metadata** → metadata/structured data present on the feature's pages.
 - **Sync (record conventions)** → the area's `AGENTS.md` exists and reflects the feature.
@@ -174,13 +160,13 @@ Then update the feature's **status**, in the `At-a-glance` table AND beside its 
 
 - **Strictly status only.** Never add, remove, rename, or reorder features or checkboxes (that's /scope's). Skip `existing` and `dropped` features entirely. Never invent a feature for code that has no section; if shipped code clearly matches no feature, note "unmapped: <area>, run /scope to enroll this off plan work" under `SCOPE_RECONCILED`.
 - **Attribution across features and workspaces.** Only tick a sub task when the file→feature mapping is **unambiguous** (the file lives in that feature's code area and matches that sub task). In a monorepo, a changed file's **workspace** (`apps/<x>/…`) selects the scope to update, `docs/scope/<x>/`; never tick a feature in the wrong workspace's scope. If an area maps to more than one feature, do not guess; note `ambiguous: <area> → <featureA> / <featureB>` under `SCOPE_RECONCILED`.
-- **Idempotent**: a box already `[x]` stays `[x]`; running it again changes nothing.
+- Preserve historical ticks. If new evidence invalidates an earlier result, flag the affected criterion and request a fresh check before advancing status.
 - **Conservative**: tick only on clearly present evidence; when unsure, leave it.
 - **Git**: if root `AGENTS.md` `## Git` says `integration: on` and `commit` is not `manual`, offer to commit the reconciliation with a one line subject (`chore(sync): reconcile docs`); never push.
 
 ### 7. Report
 
-Output exactly this block, verbatim, no extra prose. Omit any section that's empty.
+Use this compact internal summary to prepare the user report in `SKILL.md`. Omit empty sections.
 
 ```
 SCOPE: <N> changed files

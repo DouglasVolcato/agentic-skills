@@ -145,4 +145,4 @@ Heads up: <a feature bumped to a higher tier, a `needs a decision` foundation, o
 Scope written to <docs/scope/scope.md>.
 ```
 
-_Context hygiene: the scope, the specs, and `AGENTS.md` are the durable state, so the workflow hands off through files, not the chat. Advise `/clear` between units (after `/scope`, after each `/architect`, between features) and `/compact` mid unit if one run gets long. On Claude Code use `/clear` / `/compact`; use your agent's fresh session equivalent elsewhere._
+_Resume from the scope, specs and project instructions. Before changing a feature, confirm the current revision and pending choices._

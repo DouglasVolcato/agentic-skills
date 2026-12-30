@@ -20,7 +20,7 @@ Read only the applicable route.
 
 | Source | Guide |
 | --- | --- |
-| Figma or another connected design tool | `ui/mcp.md` |
+| Connected design tool chosen in the decision | `ui/mcp.md` |
 | Supplied screen image or images | `ui/image.md` |
 | Existing `design.md`, theme or components | `ui/existing.md` |
 | New direction or brand reference established in the decision | `ui/generate.md` |

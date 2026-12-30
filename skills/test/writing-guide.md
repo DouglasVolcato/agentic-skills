@@ -1,211 +1,47 @@
-# Test Writing Guide (read by the main thread at write time)
+# Regression test guide
 
-Strategy, rules, tool specifics, iteration loop, and report format. Read at write time only (Step 8), to keep this detail out of the earlier pre-flight and question steps.
+## Select the smallest useful test
 
----
+Follow the existing test conventions. Assert observable outcomes and relevant prohibited effects. Use a normal case and the most consequential failure or boundary. Add other cases only where useful.
 
-## Rules of engagement
+| Behavior | Test |
+| --- | --- |
+| Logic | Call the public operation with representative, empty, invalid and boundary inputs as relevant |
+| Service or data | Exercise the handler or service, checking output, persisted state and dependent effects using isolated fixtures |
+| Command or job | Capture exit, output and resulting state for valid, invalid and interrupted work |
+| Component | Render, interact by accessible name or label, assert content, focus and state |
+| Flow | Exercise the real route in an isolated browser when available. Include the primary outcome and recovery. Without one, test the component and leave rendered behavior unverified |
 
-**You must not modify application source files.** /test writes tests; it never changes the code under test to make a test pass.
+- For private data, sessions, payments or other protected actions, include allowed and denied cases using synthetic roles and accounts. Check for unintended data in output, logs and retained state. Never use real credentials or send real notifications or payments.
+- Prefer the smallest public boundary that proves the rule. Control time, randomness and external inputs. Isolate file, data and network effects. Exercise owned logic directly. Avoid expectations that only confirm how a mock was called.
+- Locate controls by meaning. Exercise keyboard interaction, linked field errors, disclosure states and focus containment and return for modal dialogs. Use real rendering for layout and contrast. Component output alone cannot prove these.
+- Wait for a visible outcome or explicit completion, never an arbitrary delay. Await asynchronous work, reset fixtures and ensure tests can run independently and in any order.
 
-### Existing tests: extend, never duplicate or clobber
-
-Before writing a new test file, look for one that already covers the source file (same base name with the test pattern, co-located or under TEST_DIR). If it exists:
-- **Extend it** with `Edit`, add the missing cases, keep the engineer's existing tests intact.
-- Never create a second parallel test file for the same source, and never overwrite hand-written tests.
-- If existing tests look wrong or contradict the current code, do not silently rewrite them, note them under `NOT_COVERED` as "existing tests may be stale" so the engineer decides.
-
-### Config files: minimal and additive only
-
-You generally write only test files. The one exception: if the chosen runner **cannot execute without a config that does not yet exist**, create the minimal one needed:
-- Vitest + Testing Library with no `vitest.config.*`: create one with `environment: 'jsdom'` and a setup file importing `@testing-library/jest-dom`.
-- Playwright with no `playwright.config.*`: create a minimal config (test dir, base webServer if obvious).
-- **Never edit an existing config**, if one is present, respect it and adapt the tests to it. List any conflict under `NOT_COVERED`.
-
-### Security-sensitive code: add security cases by default
-
-If any file in scope handles authentication, authorization, sessions, payments, or PII (signals: `auth`, `login`, `session`, `token`, `password`, `permission`, `role`, `payment`, `charge`, `webhook`, `checkout`), add cases for: unauthorized/forbidden access, missing/expired/tampered credentials, and that secrets or sensitive fields are not leaked in responses or logs. Note any security risk you cannot cover with a test in `NOT_COVERED`.
-
-If `INSTALL_STATE = deferred`, still write complete, correct tests, they simply won't run until the engineer installs.
-
-### Reading context efficiently
-
-- Read each scoped source file, that is your primary input.
-- Read a spec path you were given **only if** it plainly governs a file you're testing; skip the rest. Don't read all three reflexively.
-- Read the `design.md` path **only** when writing component/page accessibility cases.
-
----
-
-## Strategy per file class
-
-| Class | What to write |
-|---|---|
-| **logic** | Pure unit tests. Call the function with real inputs, assert outputs. Cover edge and error cases exhaustively. Mock only true boundaries (network, fs, clock, randomness). |
-| **component** | Render the component, interact via user events, assert what the user sees (rendered text, roles, disabled/expanded state) and accessibility. Never assert internal state or class names. |
-| **page/flow** | If E2E_TOOL is set, write a real browser flow test for the primary path through the page (load → act → assert outcome) plus one failure path. Also component test any pieces that are not trivial. If E2E_TOOL is `none`, cover the page at the component level. |
-| **api/server** | Integration test: invoke the handler/route/action with representative requests. Assert status, response shape, and error responses (bad input, unauthorized, not found). Mock the DB/external services at the boundary only. |
-| **cli** | Invoke the command with arguments, assert stdout/exit code/side effects. Cover an invalid args path. |
-
----
-
-## Coverage priorities (in order)
-
-1. **Happy path**: the normal, expected use
-2. **Edge cases**: empty, null/undefined, zero, boundary, max length, unicode
-3. **Error states**: invalid input, dependency failure, network error, unauthorized, not found
-4. **State transitions**: initial → action → expected new state (components, reducers, state machines)
-5. **Accessibility** (component/page scope): keyboard reachable, ARIA present, accessible names correct
-
-A good suite for a changed feature has more than the happy path.
-
----
-
-## Expert rules (all tools)
-
-- **Test names are sentences**: `"returns null when the cart is empty"`, not `"test3"`.
-- **One concept per test.** Multiple `expect`s are fine only if they verify the same behavior.
-- **Arrange → Act → Assert** in every test body.
-- **Test the public interface, not internals.** Assert observable output, not that a private method ran.
-- **Do not mock what you own.** Mock only at the system boundary: HTTP, DB, filesystem, clock, randomness.
-- **Deterministic.** No reliance on real time, real network, or test ordering. Freeze the clock when time matters.
-- **Keep setup DRY but readable.** Shared setup in `beforeEach`/fixtures; the test body still reads on its own.
-- **Every async call is awaited.** No floating promises.
-
----
-
-## Tool specific rules
-
-### Vitest / Jest
-- `describe` groups by file or function under test
-- `vi.fn()` / `jest.fn()` for simple mocks; `vi.mock()` / `jest.mock()` at top of file for modules
-- Timers: `vi.useFakeTimers()` in `beforeEach`, `vi.advanceTimersByTime()`, `vi.useRealTimers()` in `afterEach`
-- Async errors: `await expect(fn()).rejects.toThrow('message')`
-- `vi.spyOn()` when the call itself is the observable effect (e.g. an analytics event)
-
-### Testing Library (when ADDITIONAL_TOOLS includes it)
-- Query priority: `getByRole` → `getByLabelText` → `getByText` → `getByTestId` (last resort)
-- `userEvent.setup()` before interactions, never `fireEvent`
-- Async render: `await findByRole(...)`, not `waitFor(() => getByRole(...))`
-- Assert what the user perceives: text, role, disabled/expanded, not `className` or React state
-
-### Playwright (E2E)
-- Each test stands on its own: setup in `test.beforeEach`, teardown in `test.afterEach`
-- `page.getByRole()` / `page.getByLabel()` over CSS selectors
-- Wait on assertions, never arbitrary timeouts: `await expect(locator).toBeVisible()`
-- Test mobile (375px) and desktop (1280px) when the page is responsive
-- Forms: fill → submit → assert success or error state
-
-### Cypress (E2E)
-- `cy.findByRole()` (with @testing library/cypress) or `cy.get()` with data attributes
-- Assert with `.should(...)`; let Cypress retry, no fixed `cy.wait(ms)`
-- Stub network with `cy.intercept()` at the boundary
-
-### pytest
-- `@pytest.fixture` for shared setup; `@pytest.mark.parametrize` for input variations
-- `with pytest.raises(ValueError):` for error assertions
-- Mock with the `mocker` fixture (pytest mock)
-- Async: `@pytest.mark.asyncio`
-
-### Go testing + testify
-- Name `Test<Func>_<scenario>`; `assert.Equal(t, want, got)`; `require.NoError(t, err)` for early exit
-- Table driven tests with `t.Run(tt.name, ...)`; `t.Parallel()` when no shared mutable state
-
-### Rust (cargo test)
-- Unit tests in `#[cfg(test)] mod tests`; integration tests in `tests/`
-- `assert_eq!` / `assert!`; `#[should_panic(expected = "...")]`; `-> Result<(), E>` with `?` for fallible tests
-
----
-
-## Web UI cases
+## Conditional regression cases
 
 <!-- WEB-CHECKS:START -->
-For web UI, look for the matching `docs/design/<slug>.md` or `.workflow/design/<slug>.md`, including a workspace subfolder if used. Cite the brief's path and `**Revision:**` only when `**Status:** Approved`. Map its `UX-N` checks to `AC-N` where applicable. A `Proposed` draft is not a contract. Flag any required revision that is missing, pending approval, stale or inconsistent with the spec.
+Apply only scenarios relevant to the change and its risk. Use isolated fixtures and controlled service boundaries. Include affected consumers even when their own code did not change.
 
-Apply only the relevant checks, including when no brief exists.
+- **Delayed effects.** Distinguish processing, confirmed success, rejection and unknown outcome. Commit a test write but lose its response, edit again, then return and deliver a late reply. Check authoritative state before retry, one effect and preservation of newer input. Losing a status update cannot prove a job failed.
+- **Stale decisions.** Change a price, limit, day, related record or permission in another session between display and confirmation or job completion. Recheck at the point of effect. Changed terms require a new decision. Lost access blocks the action. Cancellation leaves related data intact.
+- **Shared values.** Trace one example before and after a change through relevant views, chart and text, totals, reload and export. Match period, filters, units, rounding, permissions and refresh delay. Intentional differences need an explanation. Distinguish zero from unknown.
 
-- Compare the rendered primary action, content and error states on mobile and desktop. Check clipping, zoom, contrast, accessible names, keyboard order, visible focus and recovery. Record the viewport and state with visual evidence.
-- For 3D or motion, check the intended interaction, reduced motion, unavailable graphics or failed assets, and any stated performance budget. The primary task must remain usable with the fallback.
-- For a wizard, check progress, focus on invalid input, back and edit without data loss, review and a single confirmed submission with isolated test data.
-- For tutorials, isolate **before launch**. Use synthetic data in memory, block real writes and external effects at the boundary and record attempts. Without isolation, stop that case. Exercise completion, skip, Escape, reload, missing targets and restart. Verify focus recovery, cleared demo state, unchanged real data and zero attempted real mutations or external events, even those blocked. Never create then delete real records as a test.
+For web UI, match `docs/design/<slug>.md` or `.workflow/design/<slug>.md`, including a workspace subfolder if used. Cite the approved path and `**Revision:**` and map its `UX-N` checks to `AC-N` where applicable. Only `**Status:** Approved` sets expectations. Flag a required revision that is missing, `Proposed`, stale or inconsistent. Other flows need no brief.
+
+- **Task.** Check the useful action for each affected role and state, including first use, no results, invalid input, denied access and completion. Verify contact intent at a simulated destination without sending anything. A click alone proves no conversion.
+- **Return.** Filter, open and go back. Restore valid filters, position and focus. Repeat with a missing item or changed permissions. On account switch, check access again and discard prior private context, including cached data and late replies. If offline behavior matters, disconnect and reconnect.
+- **Language.** Switch languages on the same content. Check dynamic messages, accessible labels, dates, plurals and layout after partial updates.
+- **Rendering.** Capture narrow and wide views with state and dimensions. Check clipping, zoom, contrast, touch, keyboard order, visible focus and recovery. Short controls need clear accessible names. Visual copies must not repeat focus stops. Keep selection visible without color alone, including forced colors where supported.
+- **Equivalent controls.** Compare gestures and an accessible control for the same operation, result and selection. For motion or 3D test interruption, reduced motion, failed assets, missing graphics and the agreed performance budget. Keep content and the main task available without effects.
+- **Wizard.** Verify progress, first error focus, Back and edit without data loss, review and a single confirmed submission even on repeat input.
+- **Tutorial.** Isolate before launch. Use fictional data in memory. Block and record attempted real effects, including autosave, storage, queues and analytics. Without isolation stop the case. Exercise Enter, Back, skip, Escape, completion, reload, missing targets and restart. Verify focus recovery, cleared demo state, unchanged real data and zero attempts, even those blocked. Never create then delete real records.
 <!-- WEB-CHECKS:END -->
 
-Tag stable assertions with the relevant `UX-N`. Use browser tests for layout, interaction and isolation when available. Include screenshots or traces with failures. List unresolved or unsupported checks under `NOT_COVERED` for `/check verify`. A component test cannot prove rendered layout or external isolation.
+For each applicable case, automate the stable assertion at the layer that can prove it. Capture screenshots or traces for visual failures when supported. Record any manual, unsupported or unresolved portion under `NOT_COVERED` with its criterion, reason and expected observation. A test of a simulated boundary proves no live delivery.
 
-### Accessibility cases (component / page scope, or when a design.md path was given)
+## Run only when authorized
 
-- Every interactive element is reachable by Tab in logical order
-- Every `button` has an accessible name (visible text or `aria-label`)
-- Every `input` has an associated label (visible, `aria-label`, or `aria-labelledby`)
-- Error messages link to their input via `aria-describedby`
-- Modal/dialog traps focus while open and returns focus to the trigger on close
-- `aria-expanded` toggles correctly on disclosure triggers
-- Icon only buttons expose screen reader text
-- Defer visual contrast checks to `/check verify` unless the runner can measure rendered output
-
----
-
-## File placement
-
-Follow TEST_DIR and FILE_PATTERN exactly, and match any existing test convention in the repo.
-
-- **Beside the source**: `<source>.test.ts` beside `<source>.ts`
-- **Dedicated dir**: mirror the source path under TEST_DIR (e.g. `src/auth/login.ts` → `tests/auth/login.test.ts`)
-- **E2E**: under the E2E tool's directory (`e2e/`, `cypress/e2e/`), named by the flow not the source file
-
----
-
-## Running and iterating (only when RUN_AFTER = yes)
-
-Run from `PACKAGE_ROOT`. Keep your own context small, test output is verbose, so:
-
-- **First run**: use the terse reporter for your tool (`--reporter=dot` for Vitest/Jest, `--reporter=line` for Playwright, `-q` for pytest, `-q` for `go test`). You want pass/fail counts and the failing names, not full passing output.
-- **On each retry, run only the file(s) that failed**, never the whole suite. E.g. `<RUN_COMMAND> path/to/failing.test.ts`. This keeps each iteration's output small and fast.
-
-Then iterate:
-
-1. **A test fails because the test is wrong** (bad import, wrong selector, incorrect expectation, missing setup): fix the test and run just that file again. Repeat until these are gone.
-2. **A test fails because the application code is genuinely wrong** (the code violates its own contract or the spec): this is the test doing its job. **Do not change the source to make it pass, and do not weaken the assertion.** Leave the test failing, capture it under `BUGS_FOUND`, and move on.
-3. Stop when the only remaining failures are real bugs in `BUGS_FOUND`, or everything is green.
-
-Distinguish the two honestly. Do not paste raw test output into your report, summarise to counts plus the specific failing cases.
-
-If `RUN_AFTER = no`: do not run anything. Write the tests, then produce `MANUAL_INSTRUCTIONS` so the engineer can run and verify themselves.
-
----
-
-## Report
-
-After finishing, output the block matching `RUN_AFTER` verbatim, no extra prose around it.
-
-**When RUN_AFTER = yes:**
-
-```
-TESTS_WRITTEN:
-- <file path> (<class>): <N tests>, <one-line coverage summary> [extended existing | new]
-- <file path> (<class>): <N tests>, <summary>
-
-RUN_RESULT: <X passed, Y failed> via <RUN_COMMAND>
-
-BUGS_FOUND:
-- <file:line, the assertion that failed and what it reveals is broken in the code>   (omit the whole block if none)
-
-NOT_COVERED:
-- <scenario left out, one line each, with reason>
-```
-
-**When RUN_AFTER = no:**
-
-```
-TESTS_WRITTEN:
-- <file path> (<class>): <N tests>, <one-line coverage summary> [extended existing | new]
-
-MANUAL_INSTRUCTIONS:
-- setup: <e.g. install command if INSTALL_STATE=deferred, else "none">
-- run_all: <RUN_COMMAND>
-- run_focused: <command to run a single file>
-- expected: <what a passing run looks like, and which tests prove which behaviour>
-- on_failure: <how to tell a test gap from a real bug>
-
-NOT_COVERED:
-- <scenario left out, one line each, with reason>
-```
+1. Inspect the package command, fixtures and destination first. Run only with safe isolation. Record the revision, exact command, exit, counts, skipped cases and failing expectations. Limit output to redacted evidence.
+2. If the test itself is wrong, correct its setup or assertion against the contract. Rerun affected cases only after a meaningful change. Stop on repeated failure without new evidence. Never weaken a valid expectation to obtain green results.
+3. If the product violates the contract, retain the failing regression and cite its location as `BUGS_FOUND`. If the expectation itself is unresolved, stop the affected case for the decision.
+4. Verify the final agreed scope before claiming a complete pass. A focused retry only proves the cases rerun. Report partial coverage, unsupported capabilities and unresolved failures separately.

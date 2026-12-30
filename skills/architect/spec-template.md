@@ -80,7 +80,7 @@ deciding? 2 to 4 paragraphs. Do not mention options here, only the problem space
 **Experience**: `<relative path>` · <revision> · <UX-1 → AC-2, … or applicable standard>
 
 **Implementation skills**: `<skill-name>` (`<owner>/<repo>`, `<skills-dir>/<skill-name>/`) · `<skill-name>` (`<owner>/<repo>`, `<skills-dir>/<skill-name>/`)
-<!-- Every installed community skill that informed this design; the engineer reads it during implementation. `<skills-dir>` is the project's real skills dir (`.claude/skills/`, `.agents/skills/`, or `skills/`), never hardcoded; `<owner>/<repo>` is the tool-agnostic identity. Omit the line if no community skills were used. -->
+<!-- Use actual skill paths and source identities for relevant installed skills only. Omit the line if none were used. -->
 
 ## Rationale
 
@@ -88,7 +88,7 @@ deciding? 2 to 4 paragraphs. Do not mention options here, only the problem space
 <Why this option over the others? Reference the specific constraints and forces from Context.
 Do not repeat the pros/cons list, explain the reasoning. 1 to 3 paragraphs.>
 
-<!-- Feature design mode only. Include immediately after Rationale. -->
+<!-- Feature or enhancement as appropriate. Omit inapplicable fields. Use the project's native data and interface conventions. -->
 <!-- BUILD SPEC (the WHAT, /develop reads this) -->
 ## Feature design
 
@@ -96,24 +96,24 @@ Do not repeat the pros/cons list, explain the reasoning. 1 to 3 paragraphs.>
 <Entities, key fields, nullable/required, FK relationships, unique constraints>
 
 **State transitions** (if applicable):
-<e.g. order: draft → submitted → paid → fulfilled. Omit if no state machine>
+<Which action changes which state, including evidence for confirmed, rejected and uncertain results and recovery when applicable>
 
 **API surface**:
 | Endpoint | Method | Key inputs | Key outputs | Auth | Key errors |
 |---|---|---|---|---|---|
-| /resource | POST | field:type (req) | id, status | bearer | 409, 422 |
+| <endpoint or event> | <operation> | <typed inputs> | <result> | <access rule> | <failure and recovery> |
 
 **Value sourcing** (every value each action produces, computes, or displays names where it comes from; a required value with no named source is an undecided input, resolve it before this spec is done, do NOT leave the build to invent it):
 | Action | Value produced / displayed | Source |
 |---|---|---|
 | <action> | <the value> | <an input param · a DB column · derived from X · decided in spec N> |
-<!-- List every value each acceptance criterion needs this action to produce, not just the obvious ones. The point is to expose inputs the API table omits: a value the AC requires whose source is not an input, a column, or a prior decision is a gap. Diverse illustrations (pattern, not a checklist): a read that must show "the user's local day" names where the timezone comes from; a total shown to a user names the rounding/currency rule's source; a per-tenant list names how the tenant is resolved. Keep it procedural: trace each produced value to a named source; never work from a fixed list of "sources to check". -->
+<!-- Trace each required value. For shared values specify calculation, filters, period, unit, visibility, dependent screens and refresh expectation. -->
 
 **Key invariants**:
-<Rules that must always hold, enforced at application or DB layer>
+<Which conditions are rechecked at the point of effect, where enforced, consequences for related records, what changes require a fresh decision and what cancellation preserves>
 
 **Security model**:
-<Who can see or change each resource, where access is enforced, data boundaries and applicable compliance scope.>
+<Actors, resources, enforcement, boundaries across accounts and roles, expired permissions and applicable compliance scope>
 
 **Configuration required**:
 - `ENV_VAR_NAME`: purpose (omit section if no new env vars or credentials are needed)
@@ -125,6 +125,7 @@ Do not repeat the pros/cons list, explain the reasoning. 1 to 3 paragraphs.>
 - Happy path: <main flow end to end>, verifies **AC-N**
 - Failure case: <most important failure, such as concurrency, timeout, invalid state>, verifies **AC-N**
 - Auth/permission: <allowed and denied actors, observable results and prohibited effects>, verifies **AC-N**
+<!-- Include relevant cases only. Examples: price changes before confirmation, response lost after a successful write, account switches before a late result, data changes in related views. -->
 
 <!-- Architecture mode only. Include immediately after Rationale. -->
 <!-- BUILD SPEC (the WHAT, /develop reads this) -->
@@ -132,12 +133,7 @@ Do not repeat the pros/cons list, explain the reasoning. 1 to 3 paragraphs.>
 
 | Layer | Choice | Reason |
 |---|---|---|
-| Language | | |
-| Framework | | |
-| Primary DB | | |
-| Auth | | |
-| Hosting | | |
-| Observability | | |
+| <applicable layer> | <agreed approach> | <constraint it satisfies> |
 
 <!-- BUILD SPEC (the WHAT, /develop builds these in order; /check verify checks the AC each satisfies) -->
 ## Build plan

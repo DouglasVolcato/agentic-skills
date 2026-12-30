@@ -10,7 +10,7 @@ You wrote the spec yourself on the main thread. Now check your own work for comp
 - All modes: `## Summary`, `## Decision`, `## Consequences` in the main file. Include `## Context`, `## Options considered` (unless documenting a made decision) and `## Rationale` inline or in `rationale.md` with a pointer from `index.md`.
 - Buildable features and enhancements, including UI only: `## Requirements` with identified acceptance criteria and `## Build plan` with ordered tasks mapped to them in both directions. Size migrations to the feature, omitting them when there is no schema change.
 - With a brief, check the path, approved revision and trace from relevant UX checks to criteria or standard. For protected actions verify both permitted and denied outcomes.
-- Feature mode: `## Feature design` with the confirmed data model, the **Value sourcing** table (every value each action produces, computes, or displays has a named source; no blank source for a value an AC requires, that would be an undecided input left for the build), and Critical test scenarios (mapped to ACs) populated
+- Feature mode: `## Feature design` includes the confirmed data model when applicable and a **Value sourcing** table tracing each required value to its source. Map critical test scenarios to ACs.
 - Architecture mode: `## Proposed stack` with every relevant layer filled
 - Decision only specs (Architecture, Cross cutting): no `## Build plan` of implementation steps and no invented meta ACs; the spec is `## Proposed stack` / `## Standard definition`, and the executing feature (e.g. the scaffold sub task) derives its steps at `/develop` time. If a scaffold style build plan appears in a stack spec, strip it before presenting.
 - Enhancement mode (a migration that is not trivial): `## Migration plan` with Strategy, Phases, Rollback, and Risks
@@ -23,20 +23,20 @@ If a required section is missing or a field is blank/placeholder, add this line 
 - **`Alpha` tier** → recommend `Another model` for a foundational or risky spec, else offer without a strong push.
 - **`Prototype` tier, or no scope row** → recommend `Skip` (or `Same model` for a foundational spec).
 
-Present the panel (capability first: `AskUserQuestion` on Claude Code, else the same options as plain text; exactly one option marked recommended per the tier rule above, the picker adds the custom slot):
+Offer these choices in the user's language using a picker or plain text. Identify unavailable options and recommend one feasible choice with a reason. Allow a custom answer.
 - **question**: "Cross check this spec before you review it? (Recommended: `<tier-based pick>`.)"
 - **header**: "Cross check"
 - **options**:
-  - `Another model`: a read only critique pass on a different, capable model, which catches what the model that wrote the spec is blind to.
+  - `Another model`: independent read only critique when available.
   - `Same model`: a read only critique pass on this same model (a fresh eyes critique of its own work).
   - `I'll review it myself`: no AI critique; show the spec and let the engineer scrutinise it.
   - `Skip`: go straight to accept.
 
 Act on the pick:
-- **Another model / Same model** → spawn a READ-ONLY cross check subagent that reads the drafted spec and returns its critique only; it writes nothing, the main thread applies any fix. Set its model explicitly, not inherited: for `Another model`, a capable model different from the one that wrote the spec; for `Same model`, this session's model. Brief it to stress test the design from the spec text and its own knowledge only, covering two jobs:
+- **Another model / Same model** → request only the critique the engineer chose. Keep the reviewer read only and responsible for findings. If an independent reviewer is unavailable, disclose the limitation and offer self review or an engineer review. Never label a second pass by the author independent. Ask the reviewer to address:
   1. **Decision completeness (the primary job).** List every value each action, endpoint, or read path must produce, compute, or display to satisfy the acceptance criteria whose **source the spec does not name**, and every decision the builder will have to make that this spec does not settle. This is the check that catches a load bearing gap the spec author's own introspection missed (e.g. an AC that needs "the user's local day" with no timezone source named). Report each as a gap to close before build, not a nitpick.
   2. **Soundness.** Does the design hold up? Is there a materially simpler option? What failure mode is missed?
-  Brief it to NOT fetch the spec's reference links, now or later (human facing). Surface its findings as a short "Cross check" note. **Do NOT silently resolve or auto edit a decision completeness gap** (each one is a load bearing decision, and those are the engineer's, not yours): list every gap with the resolution you recommend (the source you would name, or the answer you would pick, always give your best recommendation, do not just present options), then ASK how to proceed, `Apply the recommended fixes` (recommended) · `Let me answer each one` · `Leave them, I'll decide later`. Edit the spec only on the engineer's pick. Pure soundness nitpicks (not a decision, e.g. a clearer wording) you may fix directly and note. No subagent capability → do the same model pass inline on the main thread (weaker, note that the independent check did not run).
+   Review the draft without fetching links. Present each gap with a recommendation. Ask whether to apply the suggested decisions, resolve each with the engineer or defer them. Edit decisions only on their choice. You may fix and note wording issues directly.
 - **I'll review it myself** → run no AI critique. Present the spec for the engineer to read, and say they are reviewing it themselves.
 - **Skip** → no critique.
 
@@ -51,12 +51,12 @@ Act on the pick:
    Cross-check: <one-line verdict + any issue raised · or "you're reviewing it yourself" · or "skipped">
    ```
 
-   Then present the confirmation decision panel (capability first: `AskUserQuestion` on Claude Code, else the same options as plain text):
+   Present the confirmation panel using a picker or equivalent plain text:
    - **question**: "Accept this spec, or change it?"
    - **header**: "spec"
    - **options**: `Accept, looks solid (recommended)` · `Change something, I'll tell you what` · `Rethink the approach`
    On **Change something**, ask what to change (this also covers overriding a ⚠️ Premise note: if the engineer disagrees with it, remove it and proceed with their direction) and apply targeted **Edit**s to the sections called out, never a from scratch rewrite. On **Rethink the approach**, revisit the relevant stage(s)/options and revise. Either way, present the SAME panel again (not a plain "reply yes") and loop until the engineer picks **Accept**.
-2. **On Accept:** Recheck any linked brief. If its approval or revision changed, pause and revisit affected decisions before linking or ratifying. Otherwise set status according to spec kind (check for a linked scope row as in step 3).
+2. **On Accept:** Reread the reviewed draft, linked scope and any approved experience brief. Confirm the decision, approval and revision still match. If relevant inputs changed, preserve concurrent edits, revisit affected decisions and present the revised draft before ratifying or linking. Otherwise set status by spec kind (scope link as in step 3).
    - Feature linked spec: do not edit the status line; a confirmed but unbuilt spec correctly stays `Proposed` (/develop advances it).
    - Standalone decision spec: set `**Status**:` to `Accepted` on this confirmation (ratification is the deliverable; /develop won't advance it, `Proposed` would strand it).
    - Already shipped documentation path: born `Accepted`; leave it, /sync reconciles against the scope.
@@ -81,7 +81,7 @@ Act on the pick:
    Done. Here is the quick version.
    What we decided: <one plain sentence>.
    Why: <one plain sentence>.
-   What is next: run /clear to start a fresh session (it reads this spec from disk, so nothing is lost and the long design chat you just had stops costing tokens), then /develop <feature> to build it.
+   What is next: /develop <feature> using <spec path>, or <outstanding decision>.
    ```
 
    Keep it plain; gloss any jargon in parentheses. This is the human read, separate from the spec file's own `## Summary`.

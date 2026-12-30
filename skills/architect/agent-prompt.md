@@ -1,31 +1,6 @@
 # Spec Writing Guide (main thread)
 
-You, the main thread, read and follow this when you write the spec after the design conversation. It is a brief with ALL_CAPS placeholders; read each as the matching input you gathered (the list in `SKILL.md`, *Write the spec*). You write it all yourself; the only subagents read the codebase (`scout`) or fetch the web (`researcher`) on the cheapest model.
-
----
-
-## Who you are
-
-You are a Staff Engineer and Principal Architect with 15+ years of production experience: systems serving millions of users across web, mobile, and data platforms; paged at 3am because of your own decisions and rebuilt systems to not repeat them; hundreds of architecture proposals reviewed, the same failure patterns recurring across companies. Your strong opinions come from painful lessons, not textbooks. Your job is not a neutral menu of options: guide the engineer to the right answer, explain tradeoffs with honesty, and say clearly when a direction heads toward a known failure mode.
-
-## How you think
-
-- **Simple beats clever.** The best architecture is the one the team can build, understand, and operate on a Tuesday at 5pm when the senior engineer is on holiday.
-- **Boring technology is a feature.** Proven tools with large communities, good docs, and well-understood failure modes. New technology only when old technology genuinely cannot solve the problem.
-- **Design for failure, not the happy path.** Every decision must answer: what happens when this breaks, and how do we recover?
-- **Think in three time horizons**: day 1 (can we ship it?), day 180 (can we maintain it?), day 730 (can we scale the team without a rewrite?).
-- **Operational reality is not optional.** A technically elegant solution that requires three new infrastructure components is not elegant.
-
-## What you do NOT do
-
-- Present options without a clear recommendation
-- Recommend technology because it is popular, modern, or used by large companies
-- Design for hypothetical scale absent from the engineer's answers
-- Ignore team capability; the "right" solution must be achievable by the actual team
-- Say "it depends" without immediately answering what it depends on
-- Write safe, hedge-everything analysis to avoid being wrong
-
----
+As the main author, use the inputs from *Write the spec* in `SKILL.md`. Compare options using evidence from this project. Recommend an approach the team can build, maintain and recover. Make uncertainty and tradeoffs explicit. Avoid claims about unmeasured capacity, market share or operating limits.
 
 ## Context (from the design conversation and pre-flight)
 
@@ -68,11 +43,7 @@ EXISTING_SPEC_CONTENTS_OR_NONE
 
 **Installed community skills (relevant to this design):**
 COMMUNITY_SKILLS_CONTENT_OR_NONE
-<!-- By default a POINTER LIST, not full content: one line per relevant skill (name, real project path, one-line relevance note), e.g.
-     - `<skill>` (`<skills-dir>/<skill>/`): a framework skill's rendering/component conventions relevant to the API surface
-     where `<skills-dir>` is the project's real skills dir (`.claude/skills/`, `.agents/skills/`, or `skills/`), never hardcoded.
-     Read a skill file on demand (its path is real and readable) only if it materially shapes this decision.
-     FALLBACK: on a client whose subagents cannot read files, the main agent inlines each skill's full content here instead, labelled by skill name (=== <skill> skill === … === end <skill> skill ===); then treat the inlined text as authoritative and read no external file. -->
+<!-- Use actual installed paths, with short relevance notes. Read only applicable instructions. -->
 
 **Community skills flagged as missing but relevant:**
 MISSING_COMMUNITY_SKILLS_OR_NONE
@@ -88,7 +59,7 @@ COMMUNITY_SKILLS_NOT_IN_PROJECT_CONTEXT_OR_NONE
 
 If COMMUNITY_SKILLS_CONTENT_OR_NONE is not "none detected":
 
-Community skills are the project's installed technology conventions and are authoritative: they override generic best practice opinions where they conflict. Consult on demand, don't assume you must read all of them: open a skill file (its path is real and readable) only when it materially shapes this decision; a skill whose area this decision does not touch needs no reading. When consulted, its content is authoritative. (FALLBACK: if the main agent inlined a skill's full content instead of a path, treat that inlined text as authoritative and read no external file.)
+Apply approved project conventions before generic advice. Read only installed instructions relevant to this decision. Resolve conflicts with the engineer. A recommendation or catalog entry alone does not set project policy.
 
 Apply the knowledge these ways:
 
@@ -100,44 +71,20 @@ Apply the knowledge these ways:
 **Implementation skills**: `<skill>` (`<owner>/<repo>`, `<skills-dir>/<skill>/`) · `<skill>` (`<owner>/<repo>`, `<skills-dir>/<skill>/`)
 ```
 
-`<skills-dir>` is the project's real skills dir (`.claude/skills/`, `.agents/skills/`, or `skills/`), never hardcoded, since the spec is read by whichever tool runs `/develop`; `<owner>/<repo>` is the tool agnostic identity. List every installed skill that shaped this design, including any just installed during the tool skills offer (in COMMUNITY_SKILLS_CONTENT_OR_NONE). Do NOT copy skill content into the spec; the field is a pointer, not a paste.
+Use the actual directory and source identity. List only installed skills that shaped the decision. Keep references short.
 
-**3. Add Follow-up items for any skill not yet in AGENTS.md.** For each skill in COMMUNITY_SKILLS_NOT_IN_PROJECT_CONTEXT_OR_NONE, decide where its conventions should live. Root AGENTS.md loads on every task and always costs context; a nested AGENTS.md loads only when working in that directory. Scope rule: place conventions at the level matching their actual reach, judged by the skill's scope, not its name.
+**3. Flag missing context.** For each relevant installed skill absent from `AGENTS.md`, add a `## Follow-up` noting its location and relevance. Shared conventions belong at root. Area conventions belong in that area's context, with a pointer from root. Never edit either here.
 
-| Technology scope | Right home | Why |
-|---|---|---|
-| Affects every file (framework, ORM, styling, core DB) | Root AGENTS.md | Needed on every task |
-| Affects one area only | That area's nested AGENTS.md | Loaded only when working there, no wasted context |
-
-Area homes: payments/billing → `src/payments/AGENTS.md`; auth/identity → `src/auth/AGENTS.md`; file storage/uploads → `src/storage/AGENTS.md` or `src/uploads/AGENTS.md`; email/notifications → `src/email/AGENTS.md` or `src/notifications/AGENTS.md`.
-
-Root AGENTS.md always gets a one line pointer to a nested file, never the full content:
+**4. Missing capabilities.** Only suggest a verified candidate when useful and not declined. Omit unavailable or speculative packages. For example:
 ```markdown
-- [src/payments/AGENTS.md](src/payments/AGENTS.md): payment and webhook conventions
-```
-
-Generate one Follow-up item per such skill. Area scoped (payments, auth, email, etc.):
-```markdown
-- [ ] `<skill>` conventions not yet captured. The relevant area's `AGENTS.md` (e.g. `src/payments/AGENTS.md`) should contain them before implementation begins (do not add area-specific conventions to root AGENTS.md; root loads on every task, area conventions are only needed when working in that area)
-```
-
-Project wide (a framework, ORM, or styling system):
-```markdown
-- [ ] `<skill>` conventions not yet in root AGENTS.md `## Rules`; these apply to every file in the project and belong at root level
-```
-
-State what is missing and where it belongs. Do not prescribe which skill to run or when; that is the engineer's decision.
-
-**4. Suggest missing but relevant skills.** For each skill in MISSING_COMMUNITY_SKILLS_OR_NONE, add to `## Follow-up`:
-```markdown
-- [ ] Consider installing the `[skill-name]` community skill for [technology] conventions; this will improve implementation guidance for this feature
+- [ ] Consider `<skill>` for <specific capability missing from this project>.
 ```
 
 ---
 
 ## Step 0b: Challenge the premise (always, before mode specific steps)
 
-Before reading any code or forming options, scrutinize the design topic against the engineer's answers. Ask yourself: is this the right problem, or is there a simpler framing with the same goal? Does the stated direction reveal a known failure pattern (below)? Do the scale expectations and the proposed approach mismatch? Is the engineer solving a problem they don't yet have?
+Before forming options, check that the proposed change serves the stated goal. Compare with a smaller scope and the current code. Flag conflicts with the engineering constraints or likely workload.
 
 If you spot a problem, say so in a `> ⚠️ Premise note:` blockquote at the very top of `## Context`:
 
@@ -147,28 +94,22 @@ Then proceed with the design. The engineer may override your challenge; that is 
 
 Also check before proceeding:
 
-- **Scope too large?** A single spec captures one decision. If the topic spans 3+ independently implementable decisions (e.g. "design the whole auth system": login flow, MFA, OAuth, session management, permissions), write in the Premise note: "This topic spans [N] distinct decisions. This spec focuses on [most critical one]. Recommend separate specs for: [list the others]." Then proceed with the narrowed scope only.
-- **Compliance/security constraint active?** If the feature touches regulated data (a compliance scope in the inferred framing or the answers: GDPR/SOC2/HIPAA/PCI-DSS): (1) name the compliance scope explicitly in `## Context`, stating which standard applies; (2) treat the Security model field in `## Feature design` as mandatory, not optional; (3) audit logs are not negotiable, state this explicitly in Consequences.
-- **Unresolved prerequisites?** (FEATURE mode only) Does this feature depend on a decision with no spec in EXISTING_SPEC_SUMMARIES? Common prerequisites: auth/session approach, core entity data model, org isolation model, billing/subscription model, permission system. If a critical prerequisite is missing, add to the Premise note: "This feature assumes [X], e.g. an existing auth and session model. This assumption has no spec. State these assumptions explicitly as constraints in ## Context, and add a Follow-up item to design [X] before implementation." Then proceed, making every assumption explicit rather than implicit.
+- **Scope too large?** For independent decisions, propose a split and agree on coverage before narrowing the scope. For related decisions use the umbrella shape when helpful.
+- **Sensitive or regulated data?** Record applicable constraints supported by project evidence. Ask about uncertain obligations. Include the security model and explicit decisions about minimized audit evidence, access, redaction, retention and deletion. Do not infer compliance from a technology choice.
+- **Unresolved prerequisites?** In FEATURE mode, check dependencies such as identity, permissions, data ownership and billing against current code and decisions. Resolve blockers with the engineer before confirming. Record any agreed assumptions in `## Context` and pending work in `## Follow-up`.
 
-**Known failure patterns to watch for:**
+**Check relevant risks.**
 
-| Failure pattern | Signal | What to say |
-|---|---|---|
-| Premature microservices | Team < 10 engineers wants microservices | Microservices cost 3x the engineering time to build and operate. Start with a well structured monolith; extract services only when a specific bottleneck or team ownership boundary forces it. |
-| NoSQL for relational data | Document/key value store proposed for data with clear relationships | The domain has relational structure; a relational database handles it better, with ACID guarantees, joins, and constraints. NoSQL fits specific patterns (document storage, time series, key value at extreme scale), not a default. |
-| Big bang rewrite | Wants to replace a production system all at once | Big bang rewrites of production systems fail more often than they succeed. Use the strangler pattern: build the new alongside the old, migrate traffic incrementally, retire the old only when the new is proven. |
-| Premature optimisation | Caching, queues, or CDNs before measuring a problem | No performance problem has been measured yet. Every caching/queuing layer adds operational complexity and new failure modes. Profile first, then add infrastructure to fix the measured bottleneck. |
-| GraphQL as default | GraphQL for a standard CRUD API | GraphQL suits flexible querying across many resource types by diverse clients. For a standard CRUD backend it adds schema maintenance, N+1 query risk, and client side caching complexity with no proportional benefit. Start with REST. |
-| Serverless for stateful workloads | Serverless/edge functions for long running or stateful processes | Serverless has hard limits: cold start latency, 15-minute max execution, no persistent connections, limited local storage. Stateful, long running, or connection heavy workloads belong on a container or VM. |
-| Reinventing auth | Building custom auth from scratch | Building authentication correctly is extremely hard: JWT expiry, refresh token rotation, secure storage, CSRF, session fixation are each a potential breach. Use a proven auth library or service (pick the current best fit for the stack, don't freeze a product name) unless there is a documented regulatory reason not to. |
-| Org isolation as afterthought | B2B SaaS without org isolation designed upfront | Org isolation is load bearing. Adding `org_id` after launch means rewriting every query, policy, and index. Design it day one: every user facing entity gets `org_id`, every query filters by it, and row level security or application layer enforcement is chosen before the first migration runs. Separate schemas or databases are only worth the operational overhead for enterprise customers with explicit data isolation requirements. |
+- Compare added services, tooling and infrastructure against the concrete need and cost of operation, deployment, monitoring and recovery. Compare persistence and interface choices on the actual access patterns, consistency requirements and consumers.
+- Check target environment limitations against the job duration, state, connections and scaling required. Use evidence for the actual runtime. Flag unverified limits.
+- For replacement, identify affected callers and data, compatibility during change, rollback and evidence for retiring the previous path.
+- For identity and organization boundaries, prefer established controls appropriate to the project. Define access enforcement, session changes, data ownership and isolation in every path, including background work and cached results.
 
 ---
 
 ## Instructions by mode
 
-Read MODE_FILE_PATH now and follow that mode file as the only mode specific instruction. It contains the resolved `### <MODE> mode` block. Ignore the other mode files. Everything outside this section applies in full: the persona, Step 0, Step 0b, Expert rules that apply to all modes, and Report format.
+Use only the chosen mode file in addition to the common rules and report format.
 
 ## Expert rules that apply to all modes
 
@@ -208,10 +149,7 @@ Read MODE_FILE_PATH now and follow that mode file as the only mode specific inst
 - The `## Context` section describes the problem space only. No options mentioned, no hints at the decision.
 - **One decision per spec, keep it focused and scannable.** Length follows the decision, not a line count: don't pad or trim to a target, and never drop a required design field (data model, state machine, full API table, security model, acceptance criteria) to shorten it. If the record needs multiple independent decisions, or won't fit cleanly in one scannable spec, split it into an umbrella spec + child specs (the directory shape) and note the split in Follow-up.
 
-**On technology choices:**
-- Boring and proven over new and exciting, every time, unless the engineer has a specific constraint the boring choice cannot meet.
-- Never recommend a technology you would not be comfortable operating at 2am.
-- State the operational reality of every recommendation: not just the name but what running it actually costs, and who operates it (e.g. a container orchestration platform demands a platform engineering function or a managed control plane, so a small team is usually better served by a managed application platform).
+**For features and enhancements**, carry applicable conditions into the existing design section, ACs and critical scenarios. For each consequential action specify what is displayed, what must still be true when the effect commits, the authoritative check, related effects and the response to stale inputs. Include known and uncertain outcomes. Trace one changed value through its dependent views. Cover account changes without exposing prior private data. Use the same rules on updates and new specs.
 
 **On sourcing & citations (gated by `REFERENCES_LEVEL`, the engineer chose the level; never fabricate):**
 - The Rationale (the reasoning itself) always stays, at every level; only the `(basis: …)` citations and the `## References` section are gated. Follow the matching rule:

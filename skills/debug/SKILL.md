@@ -7,9 +7,9 @@ description: "Run /debug to find and fix a bug's root cause: a test failing for 
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->
-Use the user's language and plain words. Address the reader directly. Recommend a next step and leave its execution to the caller. No dashes or hyphens in prose. Keep code, paths, identifiers and parsed values intact. Ignore `.workflow/runs/` when choosing the docs base.
+Use the user's language and plain words. No dashes or hyphens in prose. Keep code and identifiers intact. Recommend one next step or ask the pending question and stop. Ignore `.workflow/runs/` when selecting the docs base.
 
-For an explicit factory handoff only, give the host a final JSON event with its `id`, `target`, `revision`, this skill's `step` name, `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run` or `skipped`) and relative `artifact` if any. Only a finished step may suggest a `next` skill. The host logs events. Never infer approval or proceed past an open decision.
+Only for a factory handoff, return a final JSON event with host `id`, `target`, `revision`, skill `step`, known `mode` for scope, check or document, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Use an opaque host `question_id` for decisions. Include relative `artifact`, `evidence` paths and prior event IDs in `depends_on` when available. Only finished work may suggest `next` with applicable `next_mode`. Only the host logs or records explicit approval.
 <!-- OUTPUT-STYLE:END -->
 
 ## What this skill does
@@ -32,7 +32,7 @@ Writes the **minimal code fix** for the root cause. Recommends `/test` for the r
 
 ## Portability (any OS, any agent)
 
-Written for any Agent Skills client on macOS, Linux, or Windows. Commands are **reference**, use the project's real test/run commands and your agent's own tools. The investigation can run in a subagent (below) or inline if your tool has no subagent.
+Use the project's available history, diagnostics and test capabilities. Work inline when delegation is unavailable.
 
 ## Execution
 
@@ -47,14 +47,16 @@ If any of these is unclear and you can't derive it, **ask**, you cannot debug wh
 
 ### Step 1: Reproduce reliably
 
-Get a **deterministic reproduction** (a failing test, a command, a request) that triggers the bug on demand. If it's intermittent, find what makes it deterministic (timing, ordering, data, concurrency). A bug you can't reproduce on command, you can't prove you've fixed. If you truly can't reproduce it, add instrumentation to catch it and say so, do not "fix" blind.
+Capture a failing test, request or sequence in an isolated environment. For intermittent failures reconstruct the timeline for one operation using synthetic identifiers. Order the initial read, action, actual effect, response and render. Mark missing observations. Check which draft, account, permission, date or terms were current at each point.
+
+Vary only the suspected factor. Reorder replies, delay completion, change context or lose the response after a successful write where relevant. Reconcile authoritative state before any retry. Never repeat an uncertain external effect. If reproduction is unsafe or unreliable, report the gap and a safe next observation.
 
 ### Step 2: Localize
 
 Narrow the failure to the smallest possible surface before theorizing:
 - **Bisect the code path**: binary search where good input becomes bad output (logging/print at midpoints, breakpoints, or commenting out).
-- **Bisect history**: if it's a regression, `git bisect` (or `git log -p` on the suspect files) to find the introducing change.
-- **Read the actual values**: instrument inputs/outputs at the boundary; don't assume what they are.
+- Trace a regression through the available change history.
+- Inspect actual boundary values with minimal, redacted diagnostics. Remove temporary traces.
 
 ### Step 3: Hypothesize (one at a time)
 
@@ -79,25 +81,19 @@ Make the **minimal, targeted** change that addresses the proven cause. Don't fix
 - Run the Step 1 reproduction again, confirm it now passes.
 - Run the surrounding test suite, confirm no regression.
 - **Add a regression test** that fails without the fix and passes with it, so this bug can't silently return; write it inline, or hand the spec to `/test`.
-- **Check for siblings**: the same root cause often hides in other places (same pattern, same bad assumption). Grep for them and note or fix them.
-
-### Optional: run it in a subagent
-
-For a hunt that is not trivial, spawn an investigation subagent so the iterative tool use doesn't fill the main context:
-- `model`: set explicitly to a strong model, do not inherit the session model (Claude Code: `sonnet`)
-- `description: "Debug: <symptom>"`
-- Tools: `Read`, `Bash`, `Grep`, `Glob`, `Edit`, `Write`
-- `prompt`: this loop + the captured symptom + reproduction + the relevant `AGENTS.md` (inlined). Require it to report the root cause with evidence, not just "fixed it."
+- Check other paths to the same effect. For timing bugs verify the adverse order and ordinary order. Confirm one intended effect, preservation of newer input and agreement between affected views.
+- For a complex investigation, a helper may isolate the reproduction and return evidence. Keep the fix narrow.
 
 ### Report
 
-Lead with the root cause and the fix; the reproduction and evidence are the trail, not the headline (per `docs/conventions.md`). Template:
+Lead with proven cause and fix, or say what remains unknown. Report only checks actually run.
 
 ```
 ## /debug complete · <the bug, one line>
 
 **Root cause: <the proven cause>. Fixed by <the minimal change, files touched>.**
-Next: /test <feature>   (lock in the regression test, added inline or handed over)
+Evidence: <before and after, including order when relevant, and untested cases>
+Next: <only if needed, e.g. /test for missing coverage>
 Heads up: <same cause also at <where>, fixed too · or a design flaw → /architect <what>>   (omit if none)
 ```
 
