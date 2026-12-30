@@ -4,6 +4,8 @@ allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
 description: "Run /document `pr` | `changelog` | `release-note` | `postmortem` (or let it ask) to write the human facing prose about a change. Drafts from the real commits and diff, writing to the right place. Does not write code, tests, or specs."
 ---
 
+Keep checks local, including delegated work. Never create, copy, suggest, enable, trigger or rerun GitHub Actions. Before publishing check for triggers. If a run is possible or uncertain, stop and report.
+
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->
@@ -30,7 +32,7 @@ Read project conventions, relevant change history and actual differences or supp
 - For a release use the requested range or the previous and current release boundaries. Ask if either is unclear.
 - For a global redesign group verified changes by journey. Distinguish isolated pilot, migrated waves and what users can actually access. Link comparisons and remaining gaps by unit. Explain the static alternative and rollback where relevant. Never announce a full rollout from a pilot approval.
 - For an incident collect impact, detection, timeline with time zone, cause, mitigation and follow up from the record or the engineer. Mark gaps explicitly.
-- For a PR, establish the destination only if publication is requested. Prefer updating an existing matching request. Require explicit authorization for the specific external action. Without a suitable integration return the text.
+- For a PR, establish the destination only if publication is requested. Prefer updating an existing matching request. Require explicit authorization for the external action. Check applicable triggers on the base and source branches before publishing. If a run could start or the check is inconclusive, keep the draft local and explain why.
 
 ## Write and report
 

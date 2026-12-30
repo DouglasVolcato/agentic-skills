@@ -4,6 +4,8 @@ allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
 description: "Run /architect to resolve a technical decision, choose a stack or specify a feature, page or global redesign. Compare realistic approaches, connect approved UX to observable acceptance criteria and own the decision record and build spec."
 ---
 
+Keep checks local, including delegated work. Never create, copy, suggest, enable, trigger or rerun GitHub Actions. Before publishing check for triggers. If a run is possible or uncertain, stop and report.
+
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->

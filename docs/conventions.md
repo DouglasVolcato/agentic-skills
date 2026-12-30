@@ -13,4 +13,6 @@ Cada comando atende a uma decisão ou tarefa distinta. Acrescente um princípio 
 
 ## Antes de publicar
 
+Mantenha os testes locais. Nunca inclua GitHub Actions em projetos, modelos ou pacotes, nem recomende, habilite ou dispare execuções. Verifique os gatilhos existentes antes de enviar alterações ou abrir uma solicitação de integração. Se houver risco de execução, pare antes da publicação e informe o motivo.
+
 Confira o diff e os exemplos. Execute `npm test` na raiz para verificar tamanho, metadados, referências locais e o contrato de retomada. Ensaie o comportamento alterado num projeto descartável com dados fictícios. Verifique também a pausa, o que foi gravado e o que deve permanecer intacto. Mantenha manifesto e pacote na mesma versão.

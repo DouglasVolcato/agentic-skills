@@ -4,6 +4,8 @@
 
 Continuam disponíveis as mesmas 11 skills. A execução manual segue independente de ferramentas específicas.
 
+- O pacote exclui o workflow herdado de GitHub Actions. Cada skill orienta a validação local e evita disparos remotos em todos os projetos.
+
 - O roteiro distingue brainstorm de produto, projeto novo, funcionalidade com ou sem plano, diagnóstico, correção, revisão visual, mudança de jornada, redesign global e refatoração técnica.
 - Projetos novos separam a decisão da base, a criação da estrutura, a captura de padrões e a configuração opcional. Projetos existentes reaproveitam documentos locais e decisões atuais.
 - O redesign global organiza superfícies e lotes em um plano. A direção visual e a expansão do piloto exigem decisões distintas. Cada unidade preserva evidências, alternativa sem efeitos e reversão. A verificação integrada antecede o encerramento.

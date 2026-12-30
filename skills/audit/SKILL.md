@@ -4,6 +4,8 @@ allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
 description: "Run /audit after scaffolding or when project context is missing or stale. Trace live paths, map gaps before a global redesign or inspect an area such as /audit src/auth. Record durable conventions in AGENTS.md and preserve curated content."
 ---
 
+Keep checks local, including delegated work. Never create, copy, suggest, enable, trigger or rerun GitHub Actions. Before publishing check for triggers. If a run is possible or uncertain, stop and report.
+
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->

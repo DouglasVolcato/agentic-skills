@@ -4,6 +4,8 @@ allowed-tools: Read, Grep, Glob, Write, Edit, AskUserQuestion
 description: "Use /design for web UI ideas, reviews, responsive screens, journeys, global redesign and pilot decisions. Compare layouts, wizards, tours, motion and 3D."
 ---
 
+Keep checks local, including delegated work. Never create, copy, suggest, enable, trigger or rerun GitHub Actions. Before publishing check for triggers. If a run is possible or uncertain, stop and report.
+
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->

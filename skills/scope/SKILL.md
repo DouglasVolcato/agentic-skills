@@ -4,6 +4,8 @@ allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
 description: "Run /scope to explore web products, SaaS ideas or features, compare MVPs, plan a global redesign with a pilot and waves, or turn a chosen idea into a living plan. Add one feature or run with no argument to reconcile existing work."
 ---
 
+Keep checks local, including delegated work. Never create, copy, suggest, enable, trigger or rerun GitHub Actions. Before publishing check for triggers. If a run is possible or uncertain, stop and report.
+
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->

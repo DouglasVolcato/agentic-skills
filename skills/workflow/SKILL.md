@@ -4,6 +4,8 @@ allowed-tools: Read, Grep, Glob, AskUserQuestion
 description: "Use /workflow to choose or resume the shortest route for an idea, new product, feature, bug, visual change, global redesign or defensive review. Account for context, shared UI, motion and 3D. Suggest the next command and what to review. Never execute the plan."
 ---
 
+Keep checks local, including delegated work. Never create, copy, suggest, enable, trigger or rerun GitHub Actions. Before publishing check for triggers. If a run is possible or uncertain, stop and report.
+
 # Workflow selector
 
 Advise in the user's language. Read only. Never run another skill, write files or logs, install anything, select a rigor tier or publish changes. A recommendation carries no authorization. For an explicit factory handoff, read `factory.md`. Only the host logs events.

@@ -4,6 +4,8 @@ allowed-tools: Bash, Read, Grep, Glob, Write, Agent, AskUserQuestion
 description: "Use /check verify to exercise a feature, redesign pilot or wave, /check review to assess a diff, or /check review area for a static assessment without a diff. Report evidence and limits. Never edit application code."
 ---
 
+Keep checks local, including delegated work. Never create, copy, suggest, enable, trigger or rerun GitHub Actions. Before publishing check for triggers. If a run is possible or uncertain, stop and report.
+
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->

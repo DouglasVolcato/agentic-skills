@@ -4,6 +4,8 @@ allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
 description: "Use /test for regressions in a change, feature, pilot or wave. Trace cases to requirements, approved design and affected consumers. Reuse the project runner or chosen alternative. Separate written from executed tests. Never edit application code."
 ---
 
+Keep checks local, including delegated work. Never create, copy, suggest, enable, trigger or rerun GitHub Actions. Before publishing check for triggers. If a run is possible or uncertain, stop and report.
+
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->

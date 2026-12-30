@@ -22,6 +22,25 @@ test('plugin and distribution point at the same eleven independent skills', () =
   }
 });
 
+test('the package and nested templates contain no GitHub Actions workflows', () => {
+  function scan(dir, path = '') {
+    for (const entry of readdirSync(dir, {withFileTypes:true})) {
+      if (entry.name === '.git' || entry.name === 'node_modules') continue;
+      const name = path + entry.name;
+      assert.doesNotMatch(name, /(?:^|\/)\.github\/workflows\//i, name);
+      if (entry.isDirectory()) scan(new URL(encodeURIComponent(entry.name) + '/', dir), name + '/');
+    }
+  }
+  scan(new URL('../', import.meta.url));
+});
+
+test('local checks and the GitHub Actions restriction travel with every standalone skill', () => {
+  const rule = 'Keep checks local, including delegated work. Never create, copy, suggest, enable, trigger or rerun GitHub Actions. Before publishing check for triggers. If a run is possible or uncertain, stop and report.';
+  for (const path of ['AGENTS.md', 'CLAUDE.md', 'skills/workflow/factory.md',
+      ...skills.map(s => 'skills/' + s + '/SKILL.md')])
+    assert.ok(load(path).includes(rule), path);
+});
+
 test('optional instructions resolve inside the distributed skill', () => {
   function* markdown(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {

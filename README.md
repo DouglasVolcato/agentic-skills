@@ -98,6 +98,8 @@ node skills/workflow/scripts/run-log.mjs resume oficina01
 
 ## Manutenção
 
+As 11 skills usam verificações locais. A regra acompanha cada skill em qualquer projeto e exclui a criação, importação, recomendação, ativação e execução de GitHub Actions. Antes de publicar, confira se a operação dispararia uma execução remota. Se houver risco, mantenha a entrega local e informe o motivo. O registro opcional em `.workflow/runs/` é local.
+
 Execute `npm test` na raiz deste pacote. A suíte verifica portabilidade, tamanho, metadados e comportamento do registro. Consulte o [guia de engenharia](docs/workflow-guide.md) e as [convenções de autoria](docs/conventions.md).
 
 Base derivada de JavaScript Mastery sob [licença MIT](LICENSE). As adaptações integram descoberta de produto, design web e revisão defensiva.

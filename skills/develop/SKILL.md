@@ -4,6 +4,8 @@ allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
 description: "Use /develop to implement a screen, component, API, service, data change or a reversible redesign pilot or wave. Follow the approved brief, spec and conventions. Inspect the build, update progress and flag missing decisions."
 ---
 
+Keep checks local, including delegated work. Never create, copy, suggest, enable, trigger or rerun GitHub Actions. Before publishing check for triggers. If a run is possible or uncertain, stop and report.
+
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->
@@ -40,7 +42,7 @@ Apply by impact even on resume or a generic request. Require the workspace plan 
 
 ### Project and collaboration
 
-For a scaffold follow the agreed `## Proposed stack`, install only first slice dependencies and confirm startup. Retain any repository created by setup. Otherwise require project source (static files suffice), or suggest the stack decision and scaffold first.
+For a scaffold follow the agreed `## Proposed stack`. Disable workflow generation up front. Exclude `.github/workflows/` from imports and templates. If needed assemble the project from selected files. Install only first slice dependencies and confirm startup. Retain any repository created by setup. Otherwise require project source (static files suffice), or suggest the stack decision and scaffold first.
 
 Inspect local changes and compare with the actual base branch if available. Refresh remote refs only if permitted. Skip remote comparisons offline. Surface stale or overlapping work. Resolve collisions before proceeding there. Only if the nearest `AGENTS.md` sets `integration: on` under `## Git`, follow `flow/git.md` for branch and milestone commits. Otherwise avoid active git operations.
 

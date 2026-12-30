@@ -1,5 +1,7 @@
 # Optional factory handoff
 
+Keep checks local, including delegated work. Never create, copy, suggest, enable, trigger or rerun GitHub Actions. Before publishing check for triggers. If a run is possible or uncertain, stop and report.
+
 Only a configured host records events, verifies human identity and authorizes one step at a time. `/workflow` advises in read only mode. Keep questions, answers, exact invocation arguments and permissions private, keyed by run and event. Never log secrets, personal data, commands or file bodies.
 
 ## Contract

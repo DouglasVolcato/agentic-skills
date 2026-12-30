@@ -8,7 +8,7 @@ Step 1. Ask only unresolved decisions that affect this project. Use panels of up
 - **Standards.** Tailor typing, module organization, naming, errors, configuration, accessibility, public interfaces and commit style to the actual project.
 
 Tooling (asked here, installed by `/develop tooling`):
-- Recommend lint, format, validation and test coverage that fit the platform, risk and team. Reuse installed tools where practical. Offer relevant local checks, CI or a smaller setup. Identify the chosen test policy, including any deliberate absence of a runner. `/test` handles runner setup.
+- Recommend local checks and coverage that fit the platform, risk and team. Reuse installed tools. Identify the chosen test policy, including any deliberate absence of a runner. `/test` handles local runner setup.
 - Ask whether the engineer wants Git integration (`on` or `off`). When on, record branch prefix and commit preference (`per-milestone`, `end-of-build` or `manual`). If there is no repository, offer initialization and an initial commit separately. Never assume permission to publish. When off, leave Git management to the engineer.
 
 Step 2. Resolve `SELECTED_PATTERNS` to the chosen file under `patterns/` (`clean-architecture.md`, `functional.md`, `domain-driven.md` or `solid-oop.md`), the engineer's exact text, or none.

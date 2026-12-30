@@ -4,6 +4,8 @@ allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent
 description: "Use /sync after a completed change to reconcile AGENTS.md, scope progress and linked spec statuses against evidence. Flag retired flows, stale decisions and curated conflicts. Never rewrite a spec or an approval."
 ---
 
+Keep checks local, including delegated work. Never create, copy, suggest, enable, trigger or rerun GitHub Actions. Before publishing check for triggers. If a run is possible or uncertain, stop and report.
+
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->
