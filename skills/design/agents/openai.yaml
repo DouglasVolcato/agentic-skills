@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design"
+  short_description: "Planejar e revisar a experiência web antes do código"
+  default_prompt: "Use $design para comparar experiências para a tarefa principal e mostrar as telas de celular e desktop para revisão."

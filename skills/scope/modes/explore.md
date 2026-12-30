@@ -1,0 +1,10 @@
+# Explore a product, SaaS or feature
+
+Work in conversation. Read only relevant project context, existing features and prior decisions. No files, tasks, research calls or implementation during exploration. Keep facts and assumptions distinct. Reuse answers and stop at each unresolved choice.
+
+1. **Find a problem.** If there is no idea yet, offer two or three concrete situations worth investigating. Ask which people or tasks the engineer knows or can reach. For an existing product, start with a friction point in the current journey. If context already gives a problem, go straight to alternatives.
+2. **Compare ways to help.** Show two or three distinct approaches in a small table. For each, name the user, current workaround, first useful result, smallest usable flow, effort and biggest uncertainty. For SaaS, distinguish buyer from user and label willingness to pay as a hypothesis. Include a simpler approach when plausible. Recommend one and explain the tradeoff. Invite a choice, combination or revision. Wait.
+3. **Test the chosen idea.** Summarize the MVP in one journey and name what stays out. Propose a cheap experiment with a participant, task, observable outcome and a threshold for revising the idea. Label the threshold as proposed. Never claim demand or run outreach. When the uncertainty is visual, offer a concrete `/design` prompt to compare the decisive interaction with synthetic data.
+4. **Review before planning.** Show the decision, reason, experiment and remaining risk. If the request was for ideas only, stop here. Otherwise ask whether to scope this version, revise or pause, unless already answered. A preference between ideas alone does not authorize a backlog. On revision revisit only what changed.
+
+Once the engineer chooses to plan, return to Step 1 of `SKILL.md`. Use `add` for one feature in an existing scope or `plan` for a product or slice. Carry the approved summary into that single scope edit. Do not add discarded alternatives, speculative features or the experiment as tasks unless requested.

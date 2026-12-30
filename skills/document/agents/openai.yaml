@@ -1,0 +1,4 @@
+interface:
+  display_name: "Document"
+  short_description: "Documentar a entrega com base nas mudanças reais"
+  default_prompt: "Use $document para redigir o resumo desta mudança a partir do código e das evidências disponíveis."

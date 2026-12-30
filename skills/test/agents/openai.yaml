@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test"
+  short_description: "Cobrir critérios de aceite com testes de regressão"
+  default_prompt: "Use $test para criar e executar os testes que cobrem a mudança e sinalizar o que ainda está sem evidência."

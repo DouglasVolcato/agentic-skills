@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scope"
+  short_description: "Explorar ideias e planejar produtos, SaaS e funcionalidades"
+  default_prompt: "Use $scope para explorar a minha ideia, comparar alternativas e me ajudar a decidir o que vale construir primeiro."

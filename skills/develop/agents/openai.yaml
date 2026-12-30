@@ -1,0 +1,4 @@
+interface:
+  display_name: "Develop"
+  short_description: "Implementar o que foi decidido e conferir a mudança"
+  default_prompt: "Use $develop para implementar a funcionalidade aprovada, respeitar o projeto e mostrar o que foi conferido."

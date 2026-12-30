@@ -1,0 +1,4 @@
+interface:
+  display_name: "Debug"
+  short_description: "Reproduzir o erro, corrigir a causa e verificar"
+  default_prompt: "Use $debug para reproduzir o problema, encontrar a causa e confirmar a menor correção possível."

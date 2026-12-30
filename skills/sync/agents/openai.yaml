@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sync"
+  short_description: "Atualizar o contexto e apontar decisões desatualizadas"
+  default_prompt: "Use $sync para reconciliar os documentos do projeto e indicar as decisões que precisam de revisão."

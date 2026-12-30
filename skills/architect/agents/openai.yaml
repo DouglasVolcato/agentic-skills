@@ -1,0 +1,4 @@
+interface:
+  display_name: "Architect"
+  short_description: "Transformar decisões e UX aprovada em especificação"
+  default_prompt: "Use $architect para aproveitar decisões aprovadas, esclarecer o que falta e escrever uma especificação com critérios de aceite."

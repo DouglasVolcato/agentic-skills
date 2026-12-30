@@ -1,0 +1,4 @@
+interface:
+  display_name: "Check"
+  short_description: "Verificar execução, revisar código ou conferir controles"
+  default_prompt: "Use $check para escolher entre verificar o fluxo, revisar o código alterado e revisar os controles de uma área específica."
