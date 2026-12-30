@@ -9,7 +9,7 @@ description: "Use /sync after a completed change to reconcile AGENTS.md, scope p
 <!-- OUTPUT-STYLE:START -->
 Use the user's language and plain words. No dashes or hyphens in prose. Keep code and identifiers intact. Recommend one next step or ask the pending question and stop. Ignore `.workflow/runs/` when selecting the docs base.
 
-Only for a factory handoff, return a final JSON event with host `id`, `target`, `revision`, skill `step`, known `mode` for scope, check or document, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Use an opaque host `question_id` for decisions. Include relative `artifact`, `evidence` paths and prior event IDs in `depends_on` when available. Only finished work may suggest `next` with applicable `next_mode`. Only the host logs or records explicit approval.
+Only for a factory handoff return JSON with host `id`, `target`, `revision`, skill `step`, applicable `mode` and `unit`, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Add `question_id` and `input_kind` for decisions, relative `artifact` and `evidence` paths, prior IDs in `depends_on`. Only finished work may suggest `next` with applicable `next_mode` and `next_unit`. Only the host logs and records `answered`, `approved` or `rejected`.
 <!-- OUTPUT-STYLE:END -->
 
 ## What this skill does
@@ -41,6 +41,8 @@ Use the authorized change set, workspace history or supplied snapshots. Determin
 Keep changed product source, active routes and behavior settings. Separate dependency changes for discovery and deleted or moved paths for cleanup. Ignore generated files, documentation and tests as sources of implementation conventions. Use tests, decisions and verification records for status evidence. Include deletion only changes. Stop if there is nothing relevant.
 
 Use the established workspace base, normally `docs/` or `.workflow/` when docs are published.
+
+For a status update without a source diff, match the requested target to current code and saved evidence. Limit edits to verified progress. For a global redesign reconcile individual units and the integrated result separately. Never authorize migration or closure.
 
 ## 2. Locate context
 

@@ -1,13 +1,14 @@
-# /check verify <target>
+# /check verify <target> [unit]
 
-Verify observed behavior. Never change application code, tests, migrations or context files. Limit writes to scratch evidence and the progress updates below.
+Never change application code, tests, migrations or context files. Write only evidence and the progress updates allowed below.
 
 ## 1. Define the contract
 
-1. Match the requested feature, scope row, affected workspace and current source. Use the supplied comparison or project base and include pending changes. With a named flow, verification needs no diff. Ask only if the target or expected behavior remains unclear.
-2. Find its `docs/specs/NNNN-<feature>/index.md` or single file equivalent under the active artifact base. Take every `AC-N` in `## Requirements` and every required surface, including routes, screens, tables and migrations. Use the adjacent `verify.md` steps where current. Fill gaps from the spec, even for surfaces absent from the diff.
-3. Without a spec, derive a short list of observable outcomes from the request, scope and affected behavior. Respect the feature's `Approach` override, else the project default. A planned placeholder can satisfy a shell, but cannot prove a real integration. Disclose assumptions.
-4. For a refactor compare the original revision with the current one using identical inputs, controlled time and separate disposable workspaces or builds. Compare outputs exactly except for documented variations. Never stash, reset or switch the user's work. If either baseline or isolation is missing, mark the comparison blocked.
+1. Match the feature, scope row, workspace and current source including pending changes. Use the supplied comparison or project base. Named flows need no diff. Clarify ambiguous expectations.
+2. For a global redesign read `modes/redesign.md` now. Distinguish final verification from a named pilot or wave, e.g. `/check verify <slug> P1` or `/check verify <slug> W1`. A unit limits the checks below and overrides feature closure.
+3. Find `specs/NNNN-<feature>/index.md` or its single file equivalent under the active base. Cover every applicable `AC-N` in `## Requirements` and required surface, including unchanged routes, screens, tables and migrations. Supplement current `verify.md` steps from the spec.
+4. Without a spec for an ordinary feature, derive observable outcomes from the request, scope and affected behavior. Prefer the feature's `Approach` over the project default. A planned placeholder proves only a shell. Disclose assumptions.
+5. For refactors compare isolated builds with identical inputs and controlled time. Require exact outputs except documented variations. Never stash, reset or switch the user's work. Block comparisons without a baseline or isolation.
 
 ## 2. Select cases before launch
 
@@ -31,9 +32,9 @@ For web UI, match `docs/design/<slug>.md` or `.workflow/design/<slug>.md`, inclu
 
 ## 3. Exercise and record
 
-- Use the documented command or existing authorized test instance for each affected app. Include the actual consumers of shared code. If unclear, inspect the workspace's launch tasks or ask for the missing instruction. Never use production data or trigger real external actions. Pass these limits to any helper.
-- Exercise the product through the relevant interface. Inspect logs and console errors. Record evidence at observation time, keyed by revision, behavior, criterion and surface. Keep only redacted excerpts and synthetic screenshots in the scratch area. Stop only processes you started.
-- Without a needed capability, verify the independent parts and give a concrete manual check for the rest. A boot check or HTML response cannot prove rendering. Reading source, prior results, a passing suite or identical broken captures cannot establish a pass.
+- Use the documented command or authorized test instance for each app and affected consumer. Check launch tasks or ask if unclear. Never use production data or trigger real external actions. Give helpers the same limits.
+- Exercise the relevant interface. Check logs and console errors. Record observations by revision, behavior, criterion and surface. Keep only redacted excerpts and synthetic captures. Stop only processes you started.
+- Verify independent parts and give manual steps for missing capabilities. Startup, HTML, source, prior results, a green suite or identical broken captures cannot prove rendered behavior.
 
 | Surface | Evidence |
 | --- | --- |
@@ -45,10 +46,10 @@ For web UI, match `docs/design/<slug>.md` or `.workflow/design/<slug>.md`, inclu
 
 ## 4. Decide and stop
 
-Classify each behavior, criterion and surface as met with cited evidence, missing implementation, implemented but incorrect or not applied, or blocked with the missing input. A failed assertion, unexpected error, regression or attempted real tutorial effect means FAIL. A missing surface also means FAIL. With no confirmed failure, any unresolved required decision, missing isolation or absent evidence means BLOCKED. PASS requires exercising every required item in this run. If nothing ran, say so.
+Classify each criterion and surface. Missing or incorrect behavior, an unapplied change, missing surface, failed assertion, unexpected error, regression or attempted real tutorial effect means FAIL. Otherwise unresolved requirements, missing isolation or absent evidence mean BLOCKED. PASS requires observed success for every required item in this run.
 
-On FAIL or BLOCKED, tick nothing. On PASS, reread the matching files and confirm the revision is unchanged. If writes are allowed, tick only the tested feature's `Verify it` and passed `verify.md` steps. Do not invent a scope row. Report the updates or why none were made.
+Lead with PASS, FAIL or BLOCKED, what ran (or nothing), evidence and gaps. For redesign units follow `modes/redesign.md` and stop here. On FAIL or BLOCKED tick nothing, suggest `/debug` for incorrect behavior, `/develop` for missing work or the missing prerequisite and stop.
 
-On PASS use the feature's tier before the project `**Workflow:**` default. For `both` offer the separate review. Otherwise, if verification is the final step, usually Alpha, offer `done`. If more steps remain, recommend the next open step, usually `/test <feature>` for Beta or GA. The engineer can choose earlier closure. Only on explicit instruction mark the matching scope table and heading `done` and change that spec's `In Progress` to `Accepted`. Leave `Assumed` intact and flag ratification by `/architect`. Never mark an omitted check passed.
+On feature PASS reread matching files and confirm the revision. If permitted, tick only its `Verify it` and passed `verify.md` steps. Never invent a scope row. Report updates or why none were made.
 
-Lead with PASS, FAIL or BLOCKED, what ran, evidence pointers and any failed or unverified items. Recommend one next action. Use `/debug` for wrong behavior, `/develop` for missing implementation, or identify the specific decision, environment or capability needed. A resumed check must rerun the affected behaviors before claiming fresh evidence.
+For `both` offer review. Otherwise prefer the feature tier over the project `**Workflow:**`. Offer `done` if verification is final (usually Alpha), else the next open step (usually `/test` for Beta or GA). Only on explicit instruction, even for early closure, mark the scope table and heading `done` and change the spec's `In Progress` to `Accepted`. Preserve `Assumed` for ratification by `/architect`. Never count omitted checks. On resume rerun affected behaviors.

@@ -116,9 +116,11 @@ Use only the chosen mode file in addition to the common rules and report format.
 **On output style:** follow the output style block (plain words; no dash or hyphen as punctuation; hyphens only inside code and literals like `kebab-case` or `AC-1`). In the spec, gloss each technical term in a short plain parenthetical so a busy reader keeps up.
 
 **On the `## Summary` (write it first, plain words):**
-- The spec opens with `## Summary` right after the `**Status**:` line and before `## Context`. Write it first. It is the human quick read everyone sees first, technical or not: 2 to 4 short plain sentences saying what this decision is, why it was made, and what it means for building. A busy reader should get the gist in about 20 seconds. Gloss any jargon in plain words. (Umbrella children carry no `**Status**:` line, but still open with a plain `## Summary`.)
+- The spec opens with `## Summary` after the metadata and before `## Context`. Explain the decision, rationale and impact in 2 to 4 plain sentences. For an umbrella, keep status, revision and confirmation on the index. Each child still opens with a summary.
 
-**On the initial `**Status**:` line, set it correctly at creation (do not always write `Proposed`):**
+Write `**Revision:** v1` and `**Ratification:** Pending` together with the first proposal. Increment the revision and restore Pending in the same edit on changed decisions, behavior or governing inputs, including edits during review. Preserve both on formatting, evidence or status changes. Only explicit confirmation of the current draft allows `**Ratification:** Confirmed`. Preserve the original decision until a replacement is confirmed.
+
+**Choose the initial lifecycle status separately.**
 - **Feature linked spec**: a buildable scope feature links (or will link) this spec (typical FEATURE/ENHANCEMENT, or an ARCHITECTURE foundation with a scope row). Write **`Proposed`**. Its status is mirrored from the feature: /develop advances it to `In Progress`, then `Accepted`, as the feature ships.
 - **Standalone decision spec**: MODE is ARCHITECTURE or CROSS-CUTTING with no buildable scope feature tied to it. Also write **`Proposed`** at creation; ratification (not a build phase) promotes it to `Accepted`, and the main agent sets that on the engineer's confirmation.
 - **Documenting already shipped work**: DOCUMENTATION_CONTEXT is provided, OR the linked scope feature is already `existing` (shipped, before the workflow). Write **`Accepted`**: the spec describes reality that already exists (see the documentation path rule below).
@@ -135,10 +137,10 @@ Use only the chosen mode file in addition to the common rules and report format.
 **On value sourcing:**
 - Trace every value each action, endpoint or read path produces, computes or displays for an AC, even values omitted from the API table. Fill the **Value sourcing** table with the input, column, named derivation or prior decision. For example, a local calendar day needs a timezone source. Resolve gaps before handing off, asking the engineer when needed.
 
-**On the acceptance criteria spine and build plan (FEATURE / ENHANCEMENT including UI):**
+**On acceptance criteria and build plans (features, enhancements and global redesigns):**
 - In `## Requirements` preserve confirmed ACs and IDs verbatim plus user stories. Add genuinely missing criteria and flag them in `## Follow-up`.
 - In `## Build plan` derive ordered tasks from the confirmed surface and BUILD_APPROACH. Tag every task with the criteria it satisfies and cover every AC. Keep the data model as one target. Use one migration normally, slice it for a large feature or thin vertical thread, defer under Facade and omit without schema changes. Return real model changes to `/architect`.
-- ARCHITECTURE and CROSS-CUTTING record the decision in `## Proposed stack` or `## Standard definition`. Omit implementation plans and artificial criteria. The executing feature derives its steps at build time.
+- Decision only stacks and standards use `## Proposed stack` or `## Standard definition` without artificial criteria or tasks. A global redesign includes the standard, real ACs and the build plan per `agent-modes/cross-cutting.md`.
 
 **On making the recommendation:**
 - Recommend one option using the actual constraints from Context. If the engineer prefers another, explain the tradeoffs clearly and respect their decision.

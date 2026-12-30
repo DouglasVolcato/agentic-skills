@@ -1,4 +1,4 @@
 interface:
   display_name: "Audit"
   short_description: "Mapear o projeto e registrar o contexto em AGENTS.md"
-  default_prompt: "Use $audit para levantar as convenções reais do projeto e preencher as lacunas em AGENTS.md."
+  default_prompt: "Use $audit para levantar as convenções reais do projeto. Em inventário de redesign global, apresente o mapa das telas e as lacunas sem editar arquivos."

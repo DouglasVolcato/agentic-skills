@@ -58,7 +58,7 @@ From the answers, produce the feature list: foundations first (Step 4), then sli
 - **Needs spec?**: the invent test: would building it require a decision the engineer hasn't made? Yes for a provider/library choice, a data model, a cross cutting pattern, the design system, a whole page/screen with no spec yet, or behavior that is not trivial (search, filtering, recommendations). No only for genuinely pure implementation an existing `design.md`/spec/convention covers. Unsure → yes; an unflagged decision is the expensive miss. `GA`/`Beta` tier → almost always yes.
 - One decision per spec: multiple distinct decisions in one feature → one `Needs spec: yes` item each, never one lumped "strategy" spec. Several sharing one broad decision that then splits → an umbrella that dependents reference; never mark a dependent `no` when it carries its own decision.
 
-Give each undecided feature one entry checkbox for `/architect <feature>`. Otherwise use `/develop <feature>`, except `/audit` for standards and tooling. Mention an optional design review outside the checkbox. Follow the lifecycle in `scope-template.md`. Keep build tasks in the spec.
+For an ordinary feature add one entry checkbox, `/architect <feature>` for an open decision or `/develop <feature>` otherwise. Keep the two foundation pairs in `scope-template.md`. Mention optional design review outside the checkbox. Keep atomic build tasks in the spec.
 
 Analysis/inventory is not a scope row: cataloguing duplication, listing call sites, auditing current state is decision support research living with the spec (`/architect` puts it in the spec's `rationale.md`). Never plan a row or step that writes a `.md` into `docs/scope/`.
 
@@ -69,14 +69,14 @@ Keep an existing project default unless the engineer wants to revisit it. For a 
 - **question**: "How much verification do you want by default? A riskier feature can use more."
 - **header**: "Workflow"
 - **options** (mark exactly one `(recommended)` by the product signals, one line why):
-  - `Prototype`: "Just `/develop`. Nothing after it, you rely on `/develop`'s own build time self check (typecheck, and rendering the screen when it can) and your own eye. No `/check verify`, no test suite, no review. `/develop` can mark the feature `done` itself. Best for throwaway prototypes, experiments, and personal projects."
+  - `Prototype`. Build and self check in `/develop`. Offer closure for a disposable experiment.
   - `Alpha`: "After `/develop`, `/check verify` on the real app. No separate test suite or second model review unless a feature needs it. Best for low risk features and internal tools you still want proven."
   - `Beta`: "After `/develop`, `/check verify` then `/test`. No fresh model review by default. Best for most real products."
   - `GA`: "After `/develop`, `/check verify`, `/test`, a fresh model `/check review`, then `/document`; and most features are treated as needing a spec. Best for high risk, payments, auth, compliance, regulated, or team projects."
 
 The picker appends a free text Other automatically; in a plain text fallback offer the same four. Recommend by signal: throwaway prototype, experiment, or a personal one off → `Prototype`; a low risk product or internal tool you still want proven → `Alpha`; a normal production product → `Beta`; payments, auth, PII, compliance, regulated, or a team codebase → `GA`.
 
-Each tier also sets what `done` means (see `scope-template.md`); a feature built on an `Assumed` spec can still be `done`; the `Assumed` spec stays flagged as owing ratification until `/architect` ratifies it.
+Use the tier to recommend when to offer completion. Only the engineer closes a feature. Keep any `Assumed` decision visible until ratified.
 
 Record the pick as the project default in the scope header `**Workflow:**` line (see `scope-template.md`). This default is what `/develop` reads (via the effective tier) to scale the next steps it recommends after a build.
 

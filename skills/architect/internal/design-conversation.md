@@ -34,7 +34,7 @@ If product scoped, do not start the staged conversation yet:
 
 Infer the framing from the topic + `AGENTS.md` + codebase, don't ask it. State it back in a line or two so a wrong read is cheap to correct, then spend all questions on the feature:
 
-- **Mode**: `FEATURE` (new feature) · `ARCHITECTURE` (foundational stack) · `ENHANCEMENT` (changing something that exists) · `CROSS-CUTTING` (a project-wide standard). Infer from the topic and whether the thing exists in code; confirm only if genuinely ambiguous.
+- **Mode**: `FEATURE` (new feature) · `ARCHITECTURE` (foundational stack) · `ENHANCEMENT` (local change) · `CROSS-CUTTING` (shared standard or global redesign). Infer from impact. Ask only if genuinely ambiguous.
 - **Platform**: web · mobile · API/backend · a mix. Infer from the stack in `AGENTS.md`, never assume web; it changes the questions (mobile auth, offline, push differ from web).
 - **Workspace (monorepo)**: if a monorepo (workspaces config, or `apps/*`/`packages/*` manifests), identify which workspace this feature belongs to (topic, path, or the scope row's `Code area`; ask if unclear). Read that workspace's nested `AGENTS.md` for *its* stack (apps often differ; don't assume the root stack). Note the workspace in the spec's Context, and whether the decision is app-specific or repo-wide.
 - **Stack & conventions**: language, framework, DB, community skills, from `AGENTS.md` (the target workspace's in a monorepo). Inferred, never asked.
@@ -116,7 +116,7 @@ For a UI feature, resolve remaining experience choices between (a) and (d). Reco
 
 **Before writing**, check every relevant dimension is answered, inferred and stated back, or inapplicable. Keep asking about unresolved decisions. An existing approval can settle many dimensions at once.
 
-**After all stages are signed off** (buildable feature spec): the confirmed acceptance criteria seed the spec's `## Requirements`; the confirmed data model, API surface, and stack derive `## Build plan` (each task tagged with the AC it satisfies; the data model is the target, its migration sized to the feature as in Stage (b)). For a decision only spec (an ARCHITECTURE stack decision or a CROSS-CUTTING standard) there is no `## Requirements`/`## Build plan`: the spec is the decision itself (`## Proposed stack` / `## Standard definition`), and the feature that executes it (e.g. the scaffold sub task) derives its steps at `/develop` time. Order and slice the plan through your Staff/Principal lens on the feature's build approach (read in pre-flight: row override, else project default), reasoning about what it implies rather than a fixed recipe. With no approach on record, default to end to end slices and note the assumption. Then write the spec (below).
+**After confirmation** use `## Requirements` for agreed criteria and `## Build plan` for ordered tasks mapped to them, including global redesigns. Size migrations to real changes. Honor the chosen approach or note an assumption of end to end slices. Only pure stack or standard decisions omit these sections. Their executing feature derives tasks at build time.
 
 **What good, feature specific staged grilling looks like** (illustrations of depth, not a script; generate the equivalent, and current options, for the feature at hand):
 - `/architect auth` → confirm session requirements and established identity controls. Ask about unresolved roles and ownership. Cover a revoked role and a return to a private detail after account change.

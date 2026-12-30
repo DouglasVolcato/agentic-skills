@@ -180,3 +180,162 @@ test('invalid modes, inline questions and unsafe references are rejected before 
   run({ ...proposal, question:'which option?' }, false);
   assert.equal(existsSync(file), false);
 });
+
+test('answering a question neither approves work nor blocks a second question', t => {
+  const {run} = workspace(t);
+  const q = {id:'q', target:'shop', revision:'r1', step:'scope', mode:'explore',
+    status:'needs_input', question_id:'q1', input_kind:'question'};
+  run(q);
+  for (const status of ['approved','rejected']) run({...q,id:'a',status}, false);
+  run({...q,id:'a',status:'answered',next:'develop'}, false);
+  run({...q,id:'a',status:'answered'});
+  assert.equal(run().action,'review_answer');
+  run({...q,id:'q2',question_id:'q2',depends_on:['a']},false);
+  run({...q,id:'q2',question_id:'q2'});
+  assert.equal(run().last.question_id,'q2');
+});
+
+test('the next build operation survives a restart, old ambiguous recommendations ask', t => {
+  const {run} = workspace(t);
+  const e = {...proposal, step:'architect',status:'passed',next:'develop'};
+  run(e);
+  assert.equal(run().reason,'missing_next_mode');
+  for (const next_mode of ['scaffold','tooling','feature']) {
+    run({...e,id:next_mode,next_mode});
+    assert.equal(run().last.next_mode,next_mode);
+  }
+  run({...e,id:'x',next_unit:'../unsafe'},false);
+  run({...e,id:'x',next:undefined,next_unit:'W1'},false);
+});
+
+const direction = {...proposal,id:'d',question_id:'direction1',mode:'global',input_kind:'approval'};
+const approved = {...direction,id:'yes',status:'approved',next:'architect'};
+function pilot(revision) {
+  const unit = 'P1';
+  const evidence = ['docs/reviews/pilot-'+revision+'.md'];
+  const build = {target:proposal.target,unit,revision,id:'b'+revision,step:'develop',mode:'pilot',
+    status:'passed',depends_on:['yes'],next:'check',next_mode:'verify',next_unit:unit};
+  const check = {target:proposal.target,unit,revision,id:'v'+revision,step:'check',mode:'verify',
+    status:'passed',evidence,depends_on:[build.id],next:'design',next_mode:'pilot',next_unit:unit};
+  const ask = {...direction,unit,revision,mode:'pilot',id:'p'+revision,question_id:'expand'+revision,
+    depends_on:[check.id],evidence};
+  const allow = {...ask,id:'a'+revision,status:'approved',next:'develop',next_mode:'wave',next_unit:'W1'};
+  return {build,check,ask,allow};
+}
+const wave = {id:'w',target:proposal.target,unit:'W1',step:'develop',mode:'wave',revision:'batch1',status:'started'};
+
+test('a missing gate can be reported without granting a build or migration', t => {
+  const {run} = workspace(t);
+  for (const request of [pilot('r1').build, wave]) {
+    const blocked = {...request, id:'hold'+request.unit, status:'blocked', depends_on:[],
+      next:undefined,next_mode:undefined,next_unit:undefined};
+    run(blocked);
+    assert.equal(run().action,'stop');
+    run(request,false);
+    run({...request,depends_on:[blocked.id]},false);
+  }
+});
+
+test('redesign requires measured pilot and separate consent, then reconciles the precise wave', t => {
+  const {run} = workspace(t);
+  const {build,check,ask,allow} = pilot('r1');
+  run(build,false);
+  run(direction);
+  run({...approved,next:'develop',next_mode:'wave',next_unit:'W1'},false);
+  run(approved);
+  run({...wave,depends_on:['yes']},false);
+  run(build);
+  run({...check,status:'blocked',next:undefined,next_mode:undefined,next_unit:undefined,id:'blocked'});
+  run({...ask,depends_on:['blocked']},false);
+  run(check);
+  run({...wave,depends_on:[check.id]},false);
+  for(const delta of [{revision:'older'}, {unit:'P2'}, {evidence:['other.md']}, {artifact:'other.md'}])
+    run({...ask,...delta},false);
+  run(ask);
+  run({...allow,status:'answered',next:undefined,next_mode:undefined,next_unit:undefined},false);
+  run({...allow,evidence:['other.md']},false);
+  run(allow);
+  assert.equal(run().last.next_unit,'W1');
+  const first={...wave,depends_on:[allow.id]};
+  run(first);
+  assert.equal(run().action,'reconcile');
+  run({...first,id:'end',unit:'W2',status:'passed'},false);
+  const end={...first,id:'end',status:'passed',next:'check',next_mode:'verify',next_unit:'W1'};
+  run(end);
+  run({...end,step:'check',mode:'verify',id:'verify1',depends_on:[end.id],next:undefined,next_mode:undefined,next_unit:undefined});
+  run({...first,unit:'W2',id:'w2',revision:'batch2',depends_on:[allow.id,'verify1']});
+  assert.equal(run(first).duplicate,true);
+  assert.equal(run().last.unit,'W2');
+});
+
+test('rejected pilot stops expansion until a revised build is verified and approved', t => {
+  const {run} = workspace(t);
+  const a=pilot('r1'), b=pilot('r2');
+  for (const e of [direction,approved,a.build,a.check,a.ask]) run(e);
+  run({...a.ask,id:'no',status:'rejected'});
+  assert.equal(run().action,'stop');
+  run(a.allow,false);
+  run({...a.ask,id:'again',question_id:'tryAgain'},false);
+  run({...wave,depends_on:['no']},false);
+  run(b.build);
+  run({...b.ask,depends_on:[a.check.id]},false);
+  for (const e of [b.check,b.ask,b.allow]) run(e);
+  run({...wave,depends_on:[b.allow.id]});
+  assert.equal(run().last.unit,'W1');
+});
+
+test('a superseded decision invalidates downstream evidence without touching unrelated work', t => {
+  const {run} = workspace(t);
+  const {build,check,ask,allow}=pilot('r1');
+  run({...proposal,id:'other',step:'audit',status:'passed',artifact:'AGENTS.md'});
+  for (const e of [direction,approved,build,check,ask,allow]) run(e);
+  const revised={...direction,id:'d2',revision:'v2',question_id:'direction2'};
+  run(revised);
+  run({...revised,id:'yes2',status:'approved'});
+  run({...wave,depends_on:[allow.id]},false);
+  run({...build,id:'old'},false);
+  run({...build,id:'current',revision:'r2',depends_on:['yes2','other']});
+  assert.equal(run().action,'review_next');
+});
+
+test('changing the confirmed spec or rebuilding a pilot invalidates the prior expansion', t => {
+  const {run} = workspace(t);
+  const spec = {...proposal,step:'architect',id:'spec',artifact:'docs/specs/0001.md',
+    status:'passed',depends_on:['yes']};
+  const {build,check,ask,allow} = pilot('r1');
+  for (const e of [direction,approved,spec,{...build,depends_on:['yes','spec']},check,ask,allow]) run(e);
+  run({...spec,id:'spec2',revision:'v2'});
+  run({...wave,depends_on:[allow.id]},false);
+  const b = pilot('r2');
+  run({...b.build,depends_on:['yes','spec2']});
+  for (const e of [b.check,b.ask,b.allow]) run(e);
+  run({...pilot('r3').build,depends_on:['yes','spec2']});
+  run({...wave,depends_on:[b.allow.id]},false);
+});
+
+test('a change of visual scope cannot revive an older approval of the same brief', t => {
+  const {run} = workspace(t);
+  const first = {...direction,mode:'local'};
+  const second = {...direction,mode:'flow',revision:'v2',id:'new',question_id:'q2'};
+  run(first);
+  run({...first,id:'consent',status:'approved'});
+  run(second);
+  run({...second,id:'declined',status:'rejected'});
+  run({...proposal,id:'invalid',step:'develop',mode:'feature',status:'started',depends_on:['consent']},false);
+  assert.equal(run().action,'stop');
+});
+
+test('a legacy stale dependency pauses on resume even if it was accepted by an earlier logger', t => {
+  const {run,file} = workspace(t);
+  const first={...proposal,question_id:'q1'};
+  run(first);
+  run({...first,id:'a1',status:'approved'});
+  const second={...first,id:'p2',revision:'v2',question_id:'q2'};
+  run(second);
+  run({...second,id:'a2',status:'approved'});
+  const stale={target:proposal.target,step:'architect',revision:'spec1',id:'bad',status:'passed',
+    depends_on:['a1'],next:'develop',next_mode:'feature'};
+  run(stale,false);
+  writeFileSync(file,JSON.stringify({...stale,run:'demo',seq:5,at:new Date().toISOString()})+'\n',{flag:'a'});
+  assert.equal(run().reason,'superseded_dependency');
+});

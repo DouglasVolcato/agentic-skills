@@ -341,6 +341,12 @@ Only propose what is absent and genuinely useful. Do not rewrite existing conten
 
 ---
 
+## Scaffold handoff
+
+For new standards capture, including gap fill on a scaffold, record agreed rules, checks and tooling choices in the applicable context. Distinguish desired setup from observed configuration. Preserve explicit decisions to omit tooling. Ask only for missing choices. Verify the saved context and compare it to the runnable scaffold, manifests, configuration and actual checks.
+
+Report `Capture: <context path, sections, scaffold evidence>` and `Setup: pending <items>` or `Setup: unnecessary <verified existing setup or explicit omission>`. Missing, stale or contradictory evidence leaves the affected decision open. Never infer an omission from silence. Return the context as factory evidence. With a tracked standards row suggest `/scope` (mode `replan`) to reconcile it before any setup. Without a row suggest `/develop tooling` only for pending work. Never install project tooling here.
+
 ## Report format (end of every phase)
 
 Lead with what was written and the next step; list only what needs the engineer (per `docs/conventions.md`). The AGENTS.md contents are in the files, not the chat. Template:
@@ -349,7 +355,7 @@ Lead with what was written and the next step; list only what needs the engineer 
 ## /audit complete · <greenfield | whole-repo | area | gap-fill>
 
 **Wrote <AGENTS.md files: created / updated / pointer added>, capturing <stack · conventions · tooling · git setting>.**
-Next: <the first unticked scope box, usually `/develop tooling`, or `/develop <first feature>`>
+Next: <scaffold handoff above, /debug for a bug, or the original target's earliest unmet prerequisite. For mapping alone stop.>
 Heads up (need you):
 - Root gap: <ROOT_GAPS, one line each>   (area / gap-fill only)
 - Proposed additions to an existing file, apply? <PROPOSED_ADDITIONS, one line each>

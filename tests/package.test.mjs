@@ -42,7 +42,7 @@ test('optional instructions resolve inside the distributed skill', () => {
 test('all skills preserve the factory handoff and leave tool selection to the host', () => {
   for (const skill of skills) {
     const entry = load('skills/' + skill + '/SKILL.md');
-    for (const field of ['id', 'target', 'revision', 'step', 'question_id', 'next_mode'])
+    for (const field of ['id', 'target', 'revision', 'step', 'question_id', 'input_kind', 'next_mode', 'next_unit', 'depends_on'])
       assert.ok(entry.includes('`' + field + '`'), skill + ' missing ' + field);
     assert.doesNotMatch(entry, /\bnpx skills\b|\bgh pr (?:edit|create)\b|\bonly required CLI\b|\bClaude Code:/i);
   }
@@ -58,8 +58,41 @@ test('every example factory event round trips through the installed host utility
   t.after(() => rmSync(cwd, {recursive:true, force:true}));
   const cli = fileURLToPath(new URL('../skills/workflow/scripts/run-log.mjs', import.meta.url));
   const lines = load('skills/workflow/factory.md').split(/\r?\n/).filter(l => l.startsWith('{'));
-  assert.ok(lines.length >= 2);
-  for (const input of lines) execFileSync(process.execPath, [cli, 'record', 'example'], {input, cwd});
-  const result = execFileSync(process.execPath, [cli, 'resume', 'example'], {cwd, encoding:'utf8'});
-  assert.equal(JSON.parse(result).last.next, 'architect');
+  const routes = [];
+  for (const input of lines) {
+    execFileSync(process.execPath, [cli, 'record', 'example'], {input, cwd});
+    const {action, last} = JSON.parse(execFileSync(process.execPath,
+      [cli, 'resume', 'example'], {cwd, encoding:'utf8'}));
+    routes.push([action,last.next,last.next_mode,last.next_unit].filter(Boolean).join(' '));
+  }
+  assert.deepEqual(routes, ['ask','review_next architect','review_next develop pilot P1',
+    'review_next check verify P1','review_next design pilot P1','ask','review_next develop wave W1']);
+});
+
+test('global redesign keeps the same commands and decision fields across independent skills', () => {
+  const workflow = load('skills/workflow/SKILL.md');
+  const commands = ['/audit global redesign','/scope global redesign','/design <slug>',
+    '/architect <slug>','/develop pilot <slug>','/check verify <slug> P1','/design <slug> pilot',
+    '/develop wave <slug> W1','/check verify <slug> W1','/check verify <slug>'];
+  let position = workflow.indexOf('## Global redesign');
+  assert.ok(position > 0);
+  for (const command of commands) {
+    const next = workflow.indexOf('`' + command,position);
+    assert.ok(next > 0,command);
+    position = next + command.length;
+  }
+  for (const path of ['scope/modes/redesign','design/SKILL','develop/SKILL','check/modes/redesign','sync/agent-prompt']) {
+    assert.ok(load('skills/'+path+'.md').includes('**Pilot basis:**'),path);
+  }
+  for (const path of ['architect/spec-template','architect/agent-prompt','architect/internal/after-subagent','develop/SKILL']) {
+    assert.ok(load('skills/'+path+'.md').includes('**Ratification:**'),path);
+  }
+});
+
+test('foundation capture returns to scope before optional setup', () => {
+  for (const path of ['workflow/SKILL','audit/agent-prompt','scope/modes/replan','sync/agent-prompt']) {
+    const body = load('skills/'+path+'.md');
+    for (const field of ['Capture:', 'Setup:']) assert.ok(body.includes(field),path+' '+field);
+  }
+  assert.match(load('skills/workflow/SKILL.md'),/\/develop scaffold.*\/audit.*\/scope.*\/develop tooling/);
 });

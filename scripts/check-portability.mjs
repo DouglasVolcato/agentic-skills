@@ -107,10 +107,10 @@ const HOT_PATH_BUDGETS = [
     oneOf: ['scope/modes/plan-greenfield.md', 'scope/modes/plan-brownfield.md', 'scope/modes/plan-monorepo.md'],
   },
   {
-    name: 'scope replan/add path',
+    name: 'scope replan/add/redesign path',
     budget: 25 * 1024,
     required: ['scope/SKILL.md', 'scope/scope-template.md'],
-    oneOf: ['scope/modes/replan.md', 'scope/modes/add.md'],
+    oneOf: ['scope/modes/replan.md', 'scope/modes/add.md', 'scope/modes/redesign.md'],
   },
   {
     // The reference-file half of a UI build, checked on its own so a bloated
@@ -138,7 +138,12 @@ const HOT_PATH_BUDGETS = [
     name: 'audit phase path',
     budget: 26 * 1024,
     required: ['audit/SKILL.md', 'audit/modes/tool-skills.md'],
-    oneOf: ['audit/modes/greenfield.md', 'audit/modes/whole-repo.md', 'audit/modes/area.md', 'audit/modes/gapfill.md'],
+    oneOf: ['audit/modes/greenfield.md', 'audit/modes/whole-repo.md', 'audit/modes/area.md', 'audit/modes/gapfill.md', 'audit/modes/redesign.md'],
+  },
+  {
+    name: 'verify pilot or wave',
+    budget: 20 * 1024,
+    required: ['check/SKILL.md', 'check/modes/verify.md', 'check/modes/redesign.md'],
   },
   {
     // First-run setup path reads the router spine plus modes/setup.md; the

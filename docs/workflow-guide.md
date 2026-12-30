@@ -23,7 +23,7 @@ A sequência ilustra uma entrega de maior risco. Aplique as etapas pertinentes a
 
 ## Como adaptar
 
-- **Projeto novo**. Depois do escopo, decidir a base em `/architect`, criar a estrutura em `/develop scaffold` e mapear o que existe em `/audit`. Usar `/develop tooling` para as ferramentas escolhidas. Antecipar `/design` quando a experiência muda a decisão técnica.
+- **Projeto novo** · Decida a base em `/architect`, crie a estrutura com `/develop scaffold` e observe o que existe em `/audit`. Volte a `/scope` sem argumentos para conferir a captura de padrões e use `/develop tooling` apenas se a configuração estiver pendente. Antecipe `/design` quando a experiência mudar a decisão técnica.
 - **Projeto existente**. Começar com o contexto disponível. Se faltar informação numa área, usar `/audit <área>`. Em projeto com escopo, `/scope` sem argumento reconcilia o plano e `/scope <funcionalidade>` inclui uma entrega.
 - **Bug**. Usar `/debug` para reproduzir, isolar a causa, corrigir e repetir a observação. Acionar `/test` se ainda faltar um teste de regressão. Se o problema for uma decisão em aberto, voltar a quem a define.
 - **Revisão de área**. `/check review area consulta do conserto` examina controles e requisitos mesmo sem alterações. A revisão é estática. `/check verify` exige observação da execução. O modo `both` verifica e oferece revisar as alterações depois do sucesso.
@@ -31,6 +31,24 @@ A sequência ilustra uma entrega de maior risco. Aplique as etapas pertinentes a
 - **Experiência visual**. Usar movimento ou 3D quando ajudarem a entender a tarefa. Conferir o mesmo exemplo em condições de movimento reduzido, sem aceleração gráfica e com controle acessível. Manter a ação disponível e a seleção reconhecível.
 
 O nível da funcionalidade prevalece sobre o padrão do projeto. `Prototype` inclui autoverificação. `Alpha` acrescenta verificação em execução. `Beta` inclui testes. `GA` acrescenta revisão e documentação. Registrar lacunas, inclusive quando o engenheiro dispensa uma etapa.
+
+## Redesign global de um ERP
+
+O responsável quer atualizar todas as páginas. No painel, a profundidade destaca a série selecionada. Na consulta de pedidos, o valor selecionado continua legível sem movimento. Na edição, a prioridade é completar a tarefa sem perder o rascunho.
+
+| Pedido | Resultado a revisar |
+| --- | --- |
+| `/audit global redesign erp` | Mapa em conversa das rotas, perfis, estados, componentes compartilhados e lacunas de evidência. Reaproveite um mapa atual. |
+| `/scope global redesign erp` | Um plano. O piloto P1 cobre painel, navegação e uma consulta representativa. W1 cobre outras listas. W2 cobre formulários. Cada tela tem identificador, estado e referência ao antes. |
+| `/design erp` | Compare profundidade estática com movimento opcional. Revise hierarquia, toque, teclado, contraste, redução de movimento e alternativa sem gráficos. Aprove uma revisão do desenho. |
+| `/architect erp` | Confirme o vínculo de cada critério visual com a tarefa, o orçamento de carregamento e interação, o isolamento e a reversão. Uma proposta alterada aguarda nova confirmação. |
+| `/develop pilot erp` | Inspecione a base compartilhada no piloto. Mantenha as demais páginas no comportamento anterior. |
+| `/check verify erp P1` | Compare a mesma tarefa, conta fictícia, estado, tema e larguras. Confira leitura dos dados, filtre, abra o detalhe e volte. Meça o custo com e sem efeitos e teste reverter. |
+| `/design erp pilot` | Decida sobre a expansão com as revisões, a identificação da implementação e a evidência à vista. A recusa preserva os resultados e bloqueia os lotes. |
+| `/develop wave erp W1` → `/check verify erp W1` | Migre só o lote elegível. Se a navegação comum quebrar o foco, corrija, repita a comparação e mantenha W2 em espera. |
+| `/check verify erp` | Depois dos lotes, confira todas as telas previstas na versão integrada. Complete os testes, a revisão e a documentação aplicáveis. Use `/sync` para reconciliar o plano. |
+
+**Exemplo de retomada** · P1 passou, mas o responsável recusou o movimento do painel. O agente seguinte encontra a recusa no desenho e a comparação no relatório. Ele corrige o piloto, atualiza decisões afetadas e mede novamente. Só um novo aceite da versão conferida permite migrar W1. A entrega fica em andamento até o encerramento explícito.
 
 ## Arquivos e responsabilidades
 
@@ -42,7 +60,7 @@ Respeite a base existente no espaço de trabalho. Os exemplos assumem `docs/`. Q
 | `AGENTS.md` da raiz ou área | `/audit` cria contexto. `/sync` reconcilia mudanças pontuais. Ponteiros específicos de um cliente são opcionais. |
 | `design/<alvo>.md` | `/design` registra uma revisão proposta ou aprovada. Mudanças de conteúdo reabrem a decisão. |
 | `design.md` e tema real | `/develop` mantém convenções visuais e valores no sistema do produto. |
-| `specs/` | `/architect` registra as decisões. Uma hipótese autorizada em `/develop` permanece `Assumed` até ratificação. |
+| `specs/` | `/architect` separa a confirmação da revisão (`Ratification`) do andamento da entrega (`Status`). Uma hipótese autorizada em `/develop` permanece `Assumed` até ratificação. |
 | `verify.md` e `reviews/` | `/check` identifica o que foi observado ou revisado na versão correspondente. |
 | Testes e preferências | `/test` aproveita o projeto. Uma verificação alternativa fica explícita. |
 | PR, changelog, notas e incidentes | `/document` escreve para os leitores da entrega. |

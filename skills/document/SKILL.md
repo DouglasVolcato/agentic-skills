@@ -9,7 +9,7 @@ description: "Run /document `pr` | `changelog` | `release-note` | `postmortem` (
 <!-- OUTPUT-STYLE:START -->
 Use the user's language and plain words. No dashes or hyphens in prose. Keep code and identifiers intact. Recommend one next step or ask the pending question and stop. Ignore `.workflow/runs/` when selecting the docs base.
 
-Only for a factory handoff, return a final JSON event with host `id`, `target`, `revision`, skill `step`, known `mode` for scope, check or document, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Use an opaque host `question_id` for decisions. Include relative `artifact`, `evidence` paths and prior event IDs in `depends_on` when available. Only finished work may suggest `next` with applicable `next_mode`. Only the host logs or records explicit approval.
+Only for a factory handoff return JSON with host `id`, `target`, `revision`, skill `step`, applicable `mode` and `unit`, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Add `question_id` and `input_kind` for decisions, relative `artifact` and `evidence` paths, prior IDs in `depends_on`. Only finished work may suggest `next` with applicable `next_mode` and `next_unit`. Only the host logs and records `answered`, `approved` or `rejected`.
 <!-- OUTPUT-STYLE:END -->
 
 ## Choose the output
@@ -28,6 +28,7 @@ Use the requested type. If unclear, ask once in the user's language with a recom
 Read project conventions, relevant change history and actual differences or supplied snapshots. For large changes, group by intent and inspect the files behind each claim. Use the matching spec and approved design revision for rationale. Check actual behavior against verification results. Separate observed outcomes, hypotheses and known limitations. Say when evidence is missing.
 
 - For a release use the requested range or the previous and current release boundaries. Ask if either is unclear.
+- For a global redesign group verified changes by journey. Distinguish isolated pilot, migrated waves and what users can actually access. Link comparisons and remaining gaps by unit. Explain the static alternative and rollback where relevant. Never announce a full rollout from a pilot approval.
 - For an incident collect impact, detection, timeline with time zone, cause, mitigation and follow up from the record or the engineer. Mark gaps explicitly.
 - For a PR, establish the destination only if publication is requested. Prefer updating an existing matching request. Require explicit authorization for the specific external action. Without a suitable integration return the text.
 

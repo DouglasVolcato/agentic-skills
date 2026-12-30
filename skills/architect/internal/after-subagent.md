@@ -8,11 +8,11 @@ You wrote the spec yourself on the main thread. Now check your own work for comp
 
 **Check your own work before presenting**: Read the spec you just wrote again. For a directory spec read both `index.md` and its `rationale.md` (the decision record sections live in `rationale.md`; the single file shape has everything in the one file). Verify all required sections exist across the file(s):
 - All modes: `## Summary`, `## Decision`, `## Consequences` in the main file. Include `## Context`, `## Options considered` (unless documenting a made decision) and `## Rationale` inline or in `rationale.md` with a pointer from `index.md`.
-- Buildable features and enhancements, including UI only: `## Requirements` with identified acceptance criteria and `## Build plan` with ordered tasks mapped to them in both directions. Size migrations to the feature, omitting them when there is no schema change.
+- Buildable features, enhancements and global redesigns need `## Requirements` and `## Build plan` with bidirectional coverage between tasks and criteria. Omit migrations without schema changes.
 - With a brief, check the path, approved revision and trace from relevant UX checks to criteria or standard. For protected actions verify both permitted and denied outcomes.
 - Feature mode: `## Feature design` includes the confirmed data model when applicable and a **Value sourcing** table tracing each required value to its source. Map critical test scenarios to ACs.
 - Architecture mode: `## Proposed stack` with every relevant layer filled
-- Decision only specs (Architecture, Cross cutting): no `## Build plan` of implementation steps and no invented meta ACs; the spec is `## Proposed stack` / `## Standard definition`, and the executing feature (e.g. the scaffold sub task) derives its steps at `/develop` time. If a scaffold style build plan appears in a stack spec, strip it before presenting.
+- A stack or pure standard omits implementation tasks and artificial criteria. Leave scaffold steps to `/develop`.
 - Enhancement mode (a migration that is not trivial): `## Migration plan` with Strategy, Phases, Rollback, and Risks
 - Cross cutting mode: `## Standard definition` with Canonical pattern, Replaces, Enforcement, Rollout, and Exceptions
 
@@ -57,15 +57,17 @@ Act on the pick:
    - **options**: `Accept, looks solid (recommended)` · `Change something, I'll tell you what` · `Rethink the approach`
    On **Change something**, ask what to change (this also covers overriding a ⚠️ Premise note: if the engineer disagrees with it, remove it and proceed with their direction) and apply targeted **Edit**s to the sections called out, never a from scratch rewrite. On **Rethink the approach**, revisit the relevant stage(s)/options and revise. Either way, present the SAME panel again (not a plain "reply yes") and loop until the engineer picks **Accept**.
 2. **On Accept:** Reread the reviewed draft, linked scope and any approved experience brief. Confirm the decision, approval and revision still match. If relevant inputs changed, preserve concurrent edits, revisit affected decisions and present the revised draft before ratifying or linking. Otherwise set status by spec kind (scope link as in step 3).
-   - Feature linked spec: do not edit the status line; a confirmed but unbuilt spec correctly stays `Proposed` (/develop advances it).
+   - Record `**Ratification:** Confirmed` on this revision only. For supersession now link the old decision to the confirmed replacement.
+   - Feature linked spec: leave lifecycle status `Proposed` until work starts. Link the matching spec and revision and check its decision box.
    - Standalone decision spec: set `**Status**:` to `Accepted` on this confirmation (ratification is the deliverable; /develop won't advance it, `Proposed` would strand it).
    - Already shipped documentation path: born `Accepted`; leave it, /sync reconciles against the scope.
 3. **Derive tasks + link the scope (after confirmation).** Use the scope feature found in pre-flight (or find it again cheaply by scanning scope filenames/headings across per workspace subdirs; open only the single scope file containing it, `scope.md` or the matching `<epic>.md`).
 
-   **Finding the decision box (do not match on one fixed string).** Every feature carries exactly one decision box: the sub task whose label ends with `(spec)`. Its wording varies by feature, `Design it (spec)` on a normal feature and `Decide the stack (spec)` on the Stack and architecture feature, so locate it by that `(spec)` suffix, not by an exact label. Every other sub task is an execution box (`Scaffold from the decision: /develop …`, `Build it: /develop …`, `Verify it`, `Test it`) and is never ticked here.
+   **Decision box.** Only a feature requiring a decision has a label ending in `(spec)` before the command. Match the label only. Never tick an execution task.
 
-   - **Decision only spec** (ARCHITECTURE stack decision or CROSS-CUTTING standard, no `## Build plan` by rule) → no build tasks to copy. Link the row's `spec` cell (relative path, as below), tick the decision box `[x]`, and leave the execution sub task(s) untouched (e.g. `Scaffold from the decision: /develop …` on the Stack and architecture feature) so `/develop` derives those steps from the decision at build time. Do not write scaffold or implementation steps into the row (the double spec bug this avoids).
-   - **A matching scope feature exists (buildable feature spec)** → update the feature to the built ready shape (the scope's main living update, done every time a spec is captured). Make exactly these edits, nothing else:
+   - **Decision only spec** (architecture or standard) → link the spec and tick the matching decision only. Preserve execution tasks. For a new foundation without a runnable project recommend `/develop scaffold` next, even if that box is missing. Flag the omission for `/scope`. Never turn a stack decision into a build plan.
+   - **Global redesign** → link the confirmed spec path and revision, tick only its decision, clear the decision tag and mark progress. Preserve IDs, checkpoints and evidence. Keep one pilot, expansion decision, wave sequence and final verification before remaining tier checks. Never duplicate units as features. Suggest `/develop pilot <slug>` for missing pilot implementation, otherwise the earliest unmet verification or `/design` decision. Only suggest an eligible wave with current passing evidence and matching `**Pilot:** Approved`. For factory handoffs include `next_unit` and the relevant direction or pilot approval event in `depends_on`.
+   - **Other buildable features with a matching row** → reconcile in place. Reuse matching boxes and milestones. Add only missing work. Flag evidence invalidated by this revision.
      1. Tick the decision box `[x]` (located as above) and remove the `· needs a decision` tag from the heading (it is decided now).
      2. Link the spec on the feature's pointer line, computed as a relative path from the scope file to the spec: from `docs/scope/api/…` to `docs/specs/api/0001-x.md` is `[0001](../../specs/api/0001-x.md)`; to a directory spec (umbrella or single with files), `[0001](../../specs/api/0001-x/index.md)`; single repo `docs/scope/` → `docs/specs/` is `../specs/…`.
      3. Add a `- [ ] Build it: /develop <feature>` box with 2 to 5 milestone sub items grouped from the actual build plan by layer or AC cluster. Tag each with its ACs. Keep atomic tasks in the spec. Suggest splitting a feature needing substantially more milestones.
@@ -81,7 +83,7 @@ Act on the pick:
    Done. Here is the quick version.
    What we decided: <one plain sentence>.
    Why: <one plain sentence>.
-   What is next: /develop <feature> using <spec path>, or <outstanding decision>.
+   What is next: <outstanding decision, /develop scaffold for a new foundation, or /develop <feature> using the linked spec>.
    ```
 
    Keep it plain; gloss any jargon in parentheses. This is the human read, separate from the spec file's own `## Summary`.

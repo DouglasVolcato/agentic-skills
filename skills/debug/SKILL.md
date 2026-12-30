@@ -9,20 +9,18 @@ description: "Run /debug to find and fix a bug's root cause: a test failing for 
 <!-- OUTPUT-STYLE:START -->
 Use the user's language and plain words. No dashes or hyphens in prose. Keep code and identifiers intact. Recommend one next step or ask the pending question and stop. Ignore `.workflow/runs/` when selecting the docs base.
 
-Only for a factory handoff, return a final JSON event with host `id`, `target`, `revision`, skill `step`, known `mode` for scope, check or document, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Use an opaque host `question_id` for decisions. Include relative `artifact`, `evidence` paths and prior event IDs in `depends_on` when available. Only finished work may suggest `next` with applicable `next_mode`. Only the host logs or records explicit approval.
+Only for a factory handoff return JSON with host `id`, `target`, `revision`, skill `step`, applicable `mode` and `unit`, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Add `question_id` and `input_kind` for decisions, relative `artifact` and `evidence` paths, prior IDs in `depends_on`. Only finished work may suggest `next` with applicable `next_mode` and `next_unit`. Only the host logs and records `answered`, `approved` or `rejected`.
 <!-- OUTPUT-STYLE:END -->
 
 ## What this skill does
 
-**Your role:** the investigator who trusts evidence over intuition. Treat a bug as a case to be proven: reproduce it on demand, narrow it to the smallest failing surface, and change one thing at a time so every result *means* something. Resist patching what you see (the null, the crash) before you understand *why* it's there; a fix you can't explain is a bug you haven't caught.
-
-A structured root cause investigation, not a guess and check. Bugs are found by a **loop**: reproduce → localize → hypothesize → test the hypothesis → fix the root cause → verify. This skill runs that loop with discipline (**one hypothesis at a time**, each confirmed or rejected by evidence) until the cause is proven, then applies the smallest fix.
+Reproduce → localize → test one hypothesis at a time → fix the proven cause → verify. For a staged redesign isolate the first affected unit. Compare the same task before and after, with effects disabled and enabled. Test reversal in isolation. Flag invalidated pilot evidence and dependent waves for recheck before expansion.
 
 For a UI regression, reproduce the affected state with the original viewport, input and motion settings. Compare against the approved experience revision and the linked acceptance criterion. Route an unresolved UX choice to `/design`. For tutorials use isolated synthetic data, disable business writes and observe attempted effects. Never reproduce a destructive symptom on real records.
 
 ## Asks vs acts
 
-**Acts.** It reproduces, investigates, and fixes. It **asks only** when it cannot reproduce the bug from what it's given, then it asks for exact steps, inputs, environment, and the observed vs expected behavior. It does not ask permission to investigate.
+Honor the requested stopping point. For diagnosis only, report findings without editing the product. For a fix, investigate and repair the proven cause. Ask for missing reproduction facts only when the evidence cannot supply them.
 
 ## Artifact ownership
 

@@ -139,9 +139,11 @@ Be **strict**, noise erodes trust. Read a spec only if the changed paths plausib
 
 **Scope:** only the scope file(s) you were handed. Never hunt for or reconcile other files under `docs/scope/`; one workspace's change does not license editing another's.
 
-You are the **universal sub task reconciler**: `/develop` ticks its own sub tasks; `/test`, `/audit`, and `/sync` sub tasks have no one else. For **every feature the diff touched**, evaluate each of its sub tasks again against repo evidence (not just what this diff added) and tick the genuinely complete ones: the diff picks *which features* to check again, the repo state decides *which sub tasks are done*. Look directly with Read/Bash/Grep/Glob.
+Recheck each affected feature's tasks against current project evidence. Include a specifically requested status reconciliation even if only verification records changed. Preserve unknowns.
 
-**Malformed scope** (no `At-a-glance` table or feature sections, a status that is not standard, broken headings, a bad hand edit): do not edit it; note `scope malformed: <file>, needs a human or /scope re-run` under `SCOPE_RECONCILED` and skip it. Never act on a misread.
+**Global redesign.** Keep surface IDs, groups, baseline and history. Reconcile only the matching unit state and evidence links against brief and spec revisions, build and report. Require a matching approved `**Pilot basis:**` for waves. Distinguish `built`, `verified`, `blocked` and `deferred`. Flag obsolete results on changed or reverted surfaces and their dependents. Preserve unrelated checks. A pilot or wave never completes feature tasks on its own. Require coverage of the agreed inventory, integrated verification and explicit closure before marking the feature done. Report the first missing decision or comparison.
+
+**Local scope formats.** Match the summary and feature section by stable identity, status and owner, including translated headings. Preserve labels. If the mapping is ambiguous or malformed, skip edits and report the uncertainty.
 
 > Step 1's source file filtering (dropping `*.test.*`, `docs/**`) governs what you sync AGENTS.md from; it does not limit reconciliation. Here you may and should inspect test files, AGENTS.md, and config to judge completion.
 
@@ -154,9 +156,9 @@ Evidence per sub task type (tick `[ ]` → `[x]` when the evidence is clearly pr
 - **Document it** → a PR body, a `CHANGELOG.md` entry, or a release note covering this feature (`/document`'s output).
 - **SEO & metadata** → metadata/structured data present on the feature's pages.
 - **Sync (record conventions)** → the area's `AGENTS.md` exists and reflects the feature.
-- **Coding standards / tooling** → linter/formatter/`pre-commit` config present in the repo.
+- **Standards** → check captured conventions and working setup independently. Follow the scope's `Capture:` and `Setup:` rules. Never infer successful setup from a file alone.
 
-Then update the feature's **status**, in the `At-a-glance` table AND beside its heading: keep it `in-progress` while a box the feature actually has (`Build it` + its milestones, plus `Verify it` / `Test it` when the tier includes them) is still unticked; set `done` once all of the feature's present boxes are ticked. Never downgrade a feature the engineer already marked `done` (a step they chose to skip is recorded as skipped, not a reason to reopen it).
+Mirror status in the summary and feature heading. Keep started work `in-progress` until explicit engineer closure for this revision. Completed boxes alone never set `done`. Offer closure and identify remaining checks or skips. Preserve an earlier explicit closure and surface invalidated evidence separately.
 
 - **Strictly status only.** Never add, remove, rename, or reorder features or checkboxes (that's /scope's). Skip `existing` and `dropped` features entirely. Never invent a feature for code that has no section; if shipped code clearly matches no feature, note "unmapped: <area>, run /scope to enroll this off plan work" under `SCOPE_RECONCILED`.
 - **Attribution across features and workspaces.** Only tick a sub task when the file→feature mapping is **unambiguous** (the file lives in that feature's code area and matches that sub task). In a monorepo, a changed file's **workspace** (`apps/<x>/…`) selects the scope to update, `docs/scope/<x>/`; never tick a feature in the wrong workspace's scope. If an area maps to more than one feature, do not guess; note `ambiguous: <area> → <featureA> / <featureB>` under `SCOPE_RECONCILED`.

@@ -1,6 +1,6 @@
 # Agentic Skills
 
-**Versão 1.1.0** · [O que mudou](CHANGELOG.md) · [Exemplo de ponta a ponta](docs/workflow-guide.md)
+**Versão 1.2.0** · [O que mudou](CHANGELOG.md) · [Exemplos de ponta a ponta](docs/workflow-guide.md) · [Casos de teste](docs/roteiros-de-teste.md)
 
 Onze skills para explorar uma ideia, decidir como a experiência vai funcionar e entregar software com evidências. O pacote mantém os dez comandos do [JS Mastery](https://github.com/DouglasVolcato/jsmastery-skills/tree/4a3503b12e407e24febfd82b65c31a08db08a5cc) e acrescenta `/design`.
 
@@ -59,12 +59,29 @@ Quero o roteiro, uma alternativa leve para celular e os pontos de revisão.
 
 ## Percursos curtos
 
-- **Produto novo** · `/scope` → `/architect` da base → `/develop scaffold` → `/audit` → `/develop tooling`. Se o conceito visual afetar a escolha técnica, antecipe `/design`.
+- **Produto novo** · `/scope` → `/architect` da base → `/develop scaffold` → `/audit` → `/scope`. Use `/develop tooling` quando o plano indicar configuração pendente. Se o conceito visual afetar a escolha técnica, antecipe `/design`.
 - **Nova interface** · Escopo se faltar → `/design` se a experiência estiver aberta → `/architect` se faltar decisão → `/develop` → validação → `/sync`. Uma referência suficiente dispensa nova exploração.
-- **Projeto existente sem contexto** · Comece com `/audit`. Para um erro conhecido, siga com `/debug` e cubra a regressão.
+- **Projeto existente** · Aproveite os documentos locais, inclusive planos com títulos traduzidos. Use `/audit` para preencher lacunas essenciais e retome o pedido original. Uma funcionalidade isolada pode ganhar uma única linha no plano.
+- **Bug** · Use `/debug` se conseguir reproduzir o problema. Um diagnóstico termina antes da edição. Na correção, repita o teste e cubra o risco de regressão.
+- **Design** · Peça ideias a `/design` ou ajuste uma regra visual já decidida com `/develop`. Uma jornada com escolhas em aberto passa por `/design` e, quando necessário, `/architect`.
 - **Segurança** · `/check review area relatórios por organização` compara regras e controles existentes e deixa o relatório em `docs/reviews/`. A análise estática registra limites e não modifica a aplicação.
 
 O nível do projeto ou da funcionalidade orienta a conferência. **Prototype** inclui autoverificação. **Alpha** adiciona `/check verify`. **Beta** adiciona `/test`. **GA** acrescenta `/check review` e `/document` conforme a entrega. Uma etapa ausente ou bloqueada fica explícita. `/sync` cuida do fechamento.
+
+## Redesign global
+
+```text
+/workflow Quero redesenhar todas as telas do ERP e usar profundidade 3D.
+Preserve filtros, formulários e atalhos. Quero avaliar um piloto antes de expandir.
+```
+
+1. Levante as telas com `/audit global redesign erp` se faltar um mapa. Organize o piloto e os lotes em `/scope global redesign erp`.
+2. Revise a direção em `/design erp` e confirme os critérios, limites de desempenho e reversão em `/architect erp`.
+3. Implemente o piloto isolado com `/develop pilot erp`. Compare o antes e o depois com `/check verify erp P1`, inclusive sem efeitos.
+4. Decida se autoriza a expansão em `/design erp pilot`. Se recusar, o restante fica intacto. Uma correção exige nova verificação e decisão.
+5. A cada lote autorizado use `/develop wave erp W1` e `/check verify erp W1`, trocando o identificador. Ao final, confira o conjunto com `/check verify erp` e siga as verificações da entrega. O encerramento depende de confirmação explícita.
+
+Consulte o [exemplo com telas e critérios de aceite](docs/workflow-guide.md#redesign-global-de-um-erp).
 
 ## Fábricas e retomada
 
@@ -72,7 +89,7 @@ O estado do projeto fica nos arquivos. Respeite a base existente, normalmente `d
 
 O executor chama uma skill por vez e guarda eventos em `.workflow/runs/<run>.jsonl`. A pergunta fica no ambiente privado do executor. O log usa `question_id` para recuperá-la e `mode` e `next_mode` para retomar a operação correta. Por exemplo, `next: check` com `next_mode: review area` indica a revisão de uma área. Registros antigos sem dados suficientes pedem esclarecimento.
 
-O executor confere a autorização, a revisão e as evidências antes de prosseguir. O utilitário apenas registra eventos e consulta o estado.
+O executor distingue respostas (`answered`), recusas (`rejected`) e aprovações (`approved`). Ele confere a autorização, a revisão, as evidências e o lote (`unit`, `next_unit`) antes de prosseguir. O utilitário apenas registra eventos e consulta o estado.
 
 ```sh
 # A partir do projeto alvo, ajuste o caminho para o diretório instalado.

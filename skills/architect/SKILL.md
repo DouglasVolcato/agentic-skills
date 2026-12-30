@@ -1,7 +1,7 @@
 ---
 name: architect
 allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
-description: "Run /architect when choosing between approaches, designing a feature or page, picking a tech stack, or when /develop says a decision is owed, anytime a load bearing technical decision is unmade. Asks deep questions, recommends an answer, and writes a build spec to docs/specs/. Owns all spec files."
+description: "Run /architect to resolve a technical decision, choose a stack or specify a feature, page or global redesign. Compare realistic approaches, connect approved UX to observable acceptance criteria and own the decision record and build spec."
 ---
 
 ## Output style (plain words, no dashes, no hyphens)
@@ -9,7 +9,7 @@ description: "Run /architect when choosing between approaches, designing a featu
 <!-- OUTPUT-STYLE:START -->
 Use the user's language and plain words. No dashes or hyphens in prose. Keep code and identifiers intact. Recommend one next step or ask the pending question and stop. Ignore `.workflow/runs/` when selecting the docs base.
 
-Only for a factory handoff, return a final JSON event with host `id`, `target`, `revision`, skill `step`, known `mode` for scope, check or document, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Use an opaque host `question_id` for decisions. Include relative `artifact`, `evidence` paths and prior event IDs in `depends_on` when available. Only finished work may suggest `next` with applicable `next_mode`. Only the host logs or records explicit approval.
+Only for a factory handoff return JSON with host `id`, `target`, `revision`, skill `step`, applicable `mode` and `unit`, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Add `question_id` and `input_kind` for decisions, relative `artifact` and `evidence` paths, prior IDs in `depends_on`. Only finished work may suggest `next` with applicable `next_mode` and `next_unit`. Only the host logs and records `answered`, `approved` or `rejected`.
 <!-- OUTPUT-STYLE:END -->
 
 ## What this skill does
@@ -21,7 +21,7 @@ Respond in the user's language. Write or update a build spec in `docs/specs/`. T
 | `FEATURE` | Designing a new feature from scratch, with or without existing code | First principles design, best practices, minimal code reading |
 | `ARCHITECTURE` | Choosing a tech stack or foundational architecture for a new project | Comprehensive stack evaluation, industry patterns, no code to read |
 | `ENHANCEMENT` | Improving, replacing, or scaling something that already exists | Read existing code + specs, focused option comparison |
-| `CROSS-CUTTING` | Standardising a pattern across the whole codebase (error handling, logging, auth, naming) | Sample current state, define the standard precisely, recommend enforcement |
+| `CROSS-CUTTING` | A shared standard or global redesign | Specify enforcement and rollout. A global redesign is buildable. |
 
 - **Create**: new decision → new spec with status `Proposed`
 - **Update**: evolving an existing decision → edit existing spec in place
@@ -104,14 +104,15 @@ Wait for the answer; use it as the design topic before pre-flight.
 Check the current workspace with available project tools.
 
 - **Freshness (teams).** If the project has a tracked branch, compare the working revision with its actual base using available history. Refresh remote metadata only when authorized. Otherwise use local files and flag any uncertainty that affects the decision. No repository or remote is required.
-- **Resolve the spec location** (`SPEC_DIR`) = the scope workspace mirrored into `docs/specs/`: single repo → `docs/specs/`; monorepo workspace → `docs/specs/<workspace>/`; repo wide → `docs/specs/_root/`. Determine `<workspace>` as the scope does (topic/path/scope row). Create the directory if missing.
+- Resolve `SPEC_DIR` under the active base, mirroring the scope workspace in `specs/`, `specs/<workspace>/` or `specs/_root/`. Treat a missing directory as empty. Create it only at authorized write time.
 - **Today's date**: use today's date (inject it into the spec).
 - **List existing specs in this location**: files named `NNNN-*.md` plus any `index.md` in `$SPEC_DIR`, for numbering (per location) and related decision detection.
 - **Count source files** using the project's language and layout, excluding vendored, generated and build output. Size the code scan to the feature.
 - **Read project context** from root and applicable nested `AGENTS.md` (legacy fallback `CLAUDE.md`, else MISSING). Confirm current routes, data sources and permissions from active code before treating older specs as descriptions of shipped behavior. Report conflicts between intended and actual behavior.
 - **Locate the linked feature.** Scan the target workspace's scope headings. Open only the matching file. Retain the row and intent, seed Stage (a) from its acceptance criteria and read its effective workflow tier. Without a match, proceed as standalone and defer enrollment.
 - **Build approach.** Prefer the feature override, then root `AGENTS.md`, then scope header. Follow project variants. Otherwise assume Tracer Bullet for production and say so. Order the plan accordingly (thin vertical slices for Tracer Bullet, minimum usable whole for Skateboard, UI shell first for Facade, complete path per phase for Journey).
-- **UI work, including updates.** Read the relevant `design.md` and linked experience brief, or look for `docs/design/<slug>.md` under the resolved base (monorepo: `design/<workspace>/<slug>.md` or `design/_root/<slug>.md`). Honor existing equivalent locations. Reuse only the matching `**Status:** Approved` proposal and its `**Revision:** vN`. A `Proposed` draft is no decision. If the referenced revision is missing, stale or conflicts with the request, pause the affected decision and offer `/design <target>` for review. Never promote a proposal or silently substitute a newer revision. A supplied direction or established UI can suffice without a brief.
+- **UI work, including updates.** Read relevant `design.md` and the linked brief or workspace `design/<slug>.md` under the active base (`design/<workspace>/<slug>.md` or `design/_root/<slug>.md` in monorepos). Honor equivalent locations. Reuse only matching `**Status:** Approved` at the specified `**Revision:** vN`. Missing, draft, stale or conflicting references pause the affected decision for `/design`. Never promote a proposal or substitute another revision. Outside global redesigns, an established UI or supplied direction can suffice without a brief.
+- **Global redesign, including updates.** Require the workspace rollout plan with stable surface, group and unit IDs and the matching approved brief revision. Route gaps to `/scope` or `/design`. Treat the rollout as one buildable `CROSS-CUTTING` decision. Preserve functional contracts and resolve isolation, rollback, baseline comparison and any motion or 3D budgets before the pilot. Never grant expansion.
 - Optionally list available skill locations. Select by relevance to this project and task.
 
 From the spec list (paths relative to `$SPEC_DIR`):
@@ -180,7 +181,7 @@ If the task is to update or supersede an existing spec:
 - Pre-flight: read the existing spec in full
 - Skip the staged conversation if operation is in place update
 - Set the operation: `update` or `supersede`
-- If supersede: write the new spec AND update the old spec's status to `Superseded by [NNNN](NNNN-title.md)`
+- For supersession write the replacement draft. Only after confirmation update the old spec's status to `Superseded by [NNNN](NNNN-title.md)`.
 
 ### Ratify an assumed decision
 
@@ -189,4 +190,4 @@ When the topic resolves to an existing `Assumed` spec (the engineer built first 
 - **The assumption holds.** Fill in the real decision content (Context, Options considered, Decision, Rationale, the design section, Consequences) so the spec becomes a genuine deliberated record, and clear `Assumed`: set the `**Status**:` line to the feature's lifecycle state (`In Progress` if the feature is built but not yet `done`, `Accepted` if it is already verified and tested). `/develop` then closes it to `Accepted` at `done` as usual. The decision is no longer ephemeral.
 - **The assumption was wrong.** Write a corrected spec (`create` or `supersede`) with the real decision, mark the assumed spec `Superseded by [NNNN](…)`, and tell the engineer the build rests on a wrong assumption and should be redone against the corrected spec.
 
-Either way, ratification is why an `Assumed` spec can leave that state: `/develop` records the assumption, `/architect` confirms or corrects it and supplies the reasoning. Do not leave a spec `Assumed` after a ratify run.
+Preserve `Assumed` and its history until explicit confirmation of the decision or its replacement. Apply the corresponding lifecycle change only after confirmation.

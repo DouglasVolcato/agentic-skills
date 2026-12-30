@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 1.2.0
+
+Continuam disponíveis as mesmas 11 skills. A execução manual segue independente de ferramentas específicas.
+
+- O roteiro distingue brainstorm de produto, projeto novo, funcionalidade com ou sem plano, diagnóstico, correção, revisão visual, mudança de jornada, redesign global e refatoração técnica.
+- Projetos novos separam a decisão da base, a criação da estrutura, a captura de padrões e a configuração opcional. Projetos existentes reaproveitam documentos locais e decisões atuais.
+- O redesign global organiza superfícies e lotes em um plano. A direção visual e a expansão do piloto exigem decisões distintas. Cada unidade preserva evidências, alternativa sem efeitos e reversão. A verificação integrada antecede o encerramento.
+- Especificações novas ou alteradas registram revisão e confirmação. Projetos anteriores podem usar a decisão comprovada da mesma versão. Concluir verificações mantém o encerramento sob controle do responsável.
+- O registro opcional aceita respostas e recusas, preserva o modo e a unidade e bloqueia dependências desatualizadas. Na retomada de registros antigos, o executor pede os dados ausentes. Integrações devem tratar `review_answer` e fornecer o modo de destino quando aplicável.
+
 ## 1.1.0
 
 As 11 skills mantêm os mesmos nomes. A atualização preserva o trabalho já registrado no projeto.

@@ -1,6 +1,6 @@
 # /develop UI guide
 
-Read after the gate in `SKILL.md`. Use the user's platform and stack. The paths below are relative to this skill. Use native file tools. If a question picker is unavailable, present the same choices in text.
+Use the project stack. During a redesign restrict all source guides, theme edits and previews to the assigned unit. Never promote pilot values to shared defaults.
 
 ## 1. Identify what to build
 

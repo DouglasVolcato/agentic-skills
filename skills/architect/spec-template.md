@@ -9,6 +9,8 @@ File path: `docs/specs/NNNN-kebab-case-title.md`
 
 **Date**: YYYY-MM-DD
 **Status**: Proposed
+**Revision:** vN
+**Ratification:** Pending
 
 ## Summary
 
@@ -200,7 +202,7 @@ N. <Build task>, satisfies **AC-N**
 **Rollback**: <how to revert if a phase fails>
 **Risks**: <what could go wrong>
 
-<!-- Cross-cutting mode only. Include immediately after Rationale. -->
+<!-- Cross-cutting mode only. Keep this in the build facing file. A global redesign also includes Requirements and Build plan. -->
 ## Standard definition
 
 **Canonical pattern**:
@@ -215,7 +217,7 @@ N. <Build task>, satisfies **AC-N**
 <Lint rule / compile-time type / other, and where it is configured>
 
 **Rollout**:
-<New code immediately | single migration PR | gradual migration schedule>
+<For a global redesign use the scoped pilot, approval and wave sequence. Otherwise describe adoption and enforcement.>
 
 **Exceptions**:
 <When the standard does not apply, or "None">

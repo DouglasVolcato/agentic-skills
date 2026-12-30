@@ -1,7 +1,7 @@
 ---
 name: workflow
 allowed-tools: Read, Grep, Glob, AskUserQuestion
-description: "Run /workflow for a short, tailored route through Agentic Skills. Covers brainstorming, new products, features, web design, guided tutorials, motion and 3D, bugs and focused defensive reviews. Read project context and suggest what to review and what to ask next. Never execute the plan."
+description: "Use /workflow to choose or resume the shortest route for an idea, new product, feature, bug, visual change, global redesign or defensive review. Account for context, shared UI, motion and 3D. Suggest the next command and what to review. Never execute the plan."
 ---
 
 # Workflow selector
@@ -14,20 +14,30 @@ Infer the case and target. Ask only about missing context that changes the route
 
 Read relevant project instructions, workspace scope and specs under the active `docs/` or `.workflow/` base. Ignore `.workflow/runs/` for base detection. For UI check `design.md` and the matching `design/<slug>.md` revision and status. Confirm the active entry point when an old example conflicts with current behavior. Leave full mapping to `/audit`.
 
-Report applicable, partial, stale, missing or unknown context. If access is missing, offer a conditional route. A missing feature spec alone calls for no bootstrap. For existing code without root context, suggest `/audit`, including migration from legacy instructions. For a real gap in one area with root context, suggest `/audit <area>`.
+Determine what is usable, missing, stale or unknown for this task. Follow links from project instructions and the README to equivalent plans and acceptance criteria. Missing access means a conditional route. Missing a standard file alone never proves a gap. For read only requests, stay inline and skip setup. If an established project lacks essential conventions, suggest `/audit` or `/audit <area>` for a local gap with root context. Keep the original request after mapping.
 
 ## Choose the shortest route
 
 Each arrow is a separate invocation after review. Reuse settled decisions. Check the sibling `SKILL.md` when uncertain. Its contract governs.
 
-1. **New project.** `/scope <product>` → `/architect <foundation>` → `/develop scaffold` → `/audit` → `/develop tooling` → feature cycle. Bring `/design` ahead of stack selection if the experience affects that choice. Resume at the first missing milestone. Bare `/scope` reconciles an existing plan.
-2. **Feature with context.** `/scope <feature>` for a missing row → `/design <target>` for open UX → `/architect <feature>` for an outstanding decision → `/develop <feature>` → required checks → `/sync`. Reuse sufficient references, specs and conventions. Keep the build gate.
-3. **Feature without context.** `/audit` → case 2 for the relevant slice. Distinguish existing, partial and planned work. Skip unrelated specs.
-4. **Bug with context.** `/debug <symptom>` → `/test <target>` if the regression remains uncovered → verification, review or documentation as warranted → `/sync`. An incorrect decision goes to `/architect`. New behavior goes to case 2. An ordinary bug needs no new scope.
-5. **Bug without context.** `/audit` → case 4. Keep the investigation focused.
-6. **Open product question.** `/scope brainstorm <audience or problem>` compares alternatives and their first useful outcomes. Pause for a choice before proposing a small experiment. Plan only on request.
-7. **Experience, redesign or prototype.** `/design <target>` compares directions around a task. Review the action by situation, mobile and desktop, recovery and tradeoffs. For design alone stop there. Reuse an approved revision. Carry it into any required spec, build and checks.
+1. **New system.** `/scope <product>` → `/architect <foundation>` → `/develop scaffold` → `/audit` → `/scope` to reconcile `Capture:` and `Setup:` → `/develop tooling` only if pending → feature cycle. Move `/design` earlier if UX changes the foundation. Check the first open task against active code before resuming.
+2. **Feature with context.** Keep an existing row. For a missing row in a living plan use `/scope <feature>`. Without a plan, use a small `/scope <feature>` only if planning is needed. Then `/design` for open UX, `/architect` for missing decisions, `/develop`, relevant checks and `/sync`. Reuse approved sources.
+3. **Feature without context.** Map necessary gaps with `/audit` then resume case 2 on the same target. No unrelated backlog.
+4. **Bug with context.** `/debug <symptom>` → `/test` only for missing regression coverage → relevant checks → `/sync`. For diagnosis only, stop before edits. A new behavior follows case 2.
+5. **Bug without context.** For a local reproducible failure begin with case 4 when evidence suffices. Otherwise `/audit` for the missing context, then return to the same bug.
+6. **Unclear feature or product.** Identify the user, obstacle and desired result. If an existing workspace is unclear, ask one question that changes the route. `/scope brainstorm <problem>` compares options and pauses before an experiment or plan.
+7. **Design.** Ideas or review only → `/design <target>` and stop. Open UX → compare directions and request approval of the resolved revision before building. A precise visual edit covered by the current design or conventions → `/develop <target>` with a focused visual check. A regression against established behavior → case 4. Resolve stale or conflicting decisions with their owner first.
 8. **Defensive review.** `/check review area <target>` for existing controls in a bounded area, even without changes. Use `/check review <target>` for a diff. Stop at evidence, impact and gaps. No active probing or fixes during review.
+9. **Global redesign.** A new direction or shared interaction affecting several groups takes the staged route below, even if the request names one shared shell. For ideas alone stay in case 7. A predetermined spacing fix alone needs no rollout.
+10. **Technical refactor.** Map consumers and observable contracts. Use `/architect` for changed boundaries, `/develop` for bounded replacements and `/check verify` for equivalence before removing a working path. Keep visual changes separate unless requested.
+
+## Global redesign
+
+1. Reuse a current map or suggest `/audit global redesign <target>` for a read only inventory. Then `/scope global redesign <slug>` records one phased plan with baseline evidence, representative pilot and dependent waves.
+2. `/design <slug>` compares directions and accessible alternatives, then pauses for approval of one brief revision. `/architect <slug>` defines shared rules, budgets, rollout boundaries and rollback. Resolve outstanding decisions before code.
+3. `/develop pilot <slug>` builds an isolated sample. `/check verify <slug> P1` compares real behavior and visuals. On PASS suggest `/design <slug> pilot` for the explicit human decision to expand. Pending, rejected, unverified or stale pilot → stop migration. Correct only the affected layer and verify again.
+4. After matching pilot approval suggest `/develop wave <slug> W1` for the first eligible unit, then `/check verify <slug> W1`. Substitute actual IDs. Resume existing work from the plan, build and evidence. Reconcile interruptions before retrying. Hold dependent waves after failure.
+5. Finish with integrated `/check verify <slug>`, relevant `/test`, review, documentation and `/sync`. Keep rollout acceptance separate from explicit feature closure. Never trade away the pilot gate for a lower tier.
 
 ## Tailor the checks
 
@@ -49,6 +59,6 @@ After completion `/sync` reconciles durable context and statuses. Unverified, sk
 
 ## Recommend and stop
 
-Give the case, target, context evidence or unknowns and recorded tier. Show a short numbered table with each reason, output, review criterion and copyable command. Include constraints and the relevant revision. Mark conditional steps. End with the next command and exact mode, or the unresolved question. Never infer approval.
+State the target and stopping point, what proves the current state, and the next command with its review criterion. For a longer route, add a compact numbered table of outputs and conditions. Name one unresolved decision instead of guessing. Keep the original constraint, revision and any required mode in the prompt. Never infer approval.
 
-For factory requests use the host's `id`, `target` and `revision` with `step` set to `workflow`. Return `needs_input` with `question_id` for a choice or `passed` for a completed recommendation with optional `next` and applicable `next_mode`. On resume verify the decision and dependencies before suggesting further work.
+For factory requests use the host's `id`, `target` and `revision` with `step` set to `workflow`. Return `needs_input` with `question_id` and `input_kind` for a choice or `passed` for a completed recommendation with optional `next`, applicable `next_mode` and `next_unit`. For a wave include the pilot approval in `depends_on`. Check actual evidence and authority before resuming.

@@ -1,6 +1,6 @@
 {
   "name": "agentic-skills",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Onze skills de produto, design web e engenharia com decisões revisáveis e retomada por arquivos.",
   "author": { "name": "Douglas Volcato" },
   "repository": "https://github.com/DouglasVolcato/agentic-skills",
@@ -9,7 +9,7 @@
   "interface": {
     "displayName": "Agentic Skills",
     "shortDescription": "Da ideia ao software, com revisão a cada etapa",
-    "longDescription": "Escolha o workflow, explore hipóteses de produto, aprove a experiência e implemente com critérios verificáveis. Inclui revisão defensiva, testes e documentação.",
+    "longDescription": "Explore hipóteses, planeje funcionalidades, corrija falhas ou redesenhe um sistema por etapas. Compare o piloto antes de expandir. Retome decisões e testes a partir de arquivos do projeto.",
     "developerName": "Douglas Volcato",
     "category": "Developer Tools",
     "capabilities": ["Interactive"],

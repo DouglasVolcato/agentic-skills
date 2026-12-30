@@ -2,15 +2,15 @@
 
 ## Compare a visual concept
 
-When a reference exists, adapt one relevant principle. Keep current identity and distinguish source material from proposals. Compare how each composition directs attention. Inline controls favor comparisons across a queue. One item at a time favors focused decisions. Weigh frequency, urgency and cost of mistakes.
+Adapt a relevant reference principle. Separate source and proposal. Compare attention, frequency, urgency and mistakes. Inline controls aid queue comparisons. One item at a time aids focused decisions.
 
-For requested previews, hold content and state constant across narrow and wide layouts. Remove lighting, imagery and animation in a second pass. Check that selection and the next action still stand out. Link real previews. Label sketches as sketches.
+Preview the same state and content at narrow and wide widths. Recheck selection and action without lighting, imagery or animation. Link real previews. Label sketches.
 
 ## Storyboard motion or depth
 
-Use the least expensive representation that conveys the relationship. A single change of state can use a short transition. An annotated projection over a photo may explain depth. A spatial scene earns its cost when the viewpoint, sequence or object interaction matters.
+Prefer a short transition for a state change or an annotated photo for depth. Use 3D when viewpoint, sequence or interaction helps the task.
 
-For each beat specify trigger, change, duration, interruption, resting state and equivalent text or control. Include viewpoint, lighting, materials, asset source and mobile framing in 3D. Keep text and actions outside the render.
+Specify trigger, change, duration, pause, interruption, rest and equivalent controls. For 3D include camera, lighting, materials, asset source and mobile framing. Keep text and actions outside the render.
 
 | Moment | Visible change | Equivalent without motion |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ For each beat specify trigger, change, duration, interruption, resting state and
 | Processing | One trace moves through the diagram | Current step highlighted |
 | Outcome | The corresponding total changes | Final value and next action |
 
-Name the device class, initial payload and frame budget to test. Mark estimates as proposed until measured. Define a simpler scene, then a static frame if loading, power, motion preference or graphics support require it. Skip autoplay for reduced motion. Explain how focus, back navigation, resize, context loss and hidden tabs affect the scene. Do not hijack page scrolling.
+Set device, payload and frame budgets. Label estimates. Simplify or show a static frame on slow loads, low power, reduced motion or missing graphics. Avoid autoplay for reduced motion. Plan for focus, Back, resize, context loss and hidden tabs. Preserve scrolling.
 
 ## Guided practice
 

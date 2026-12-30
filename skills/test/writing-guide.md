@@ -19,6 +19,8 @@ Follow the existing test conventions. Assert observable outcomes and relevant pr
 
 ## Conditional regression cases
 
+For a global redesign cover boundaries between migrated and unchanged surfaces. Compare the same role, data, state and viewport across versions. Exercise the task, navigation back, keyboard focus and rollback with the pilot or wave disabled. Check shared styles on unaffected screens. For motion or 3D compare measured cost to budget and keep the task usable with reduced motion or missing graphics. Leave unsupported rendering and performance checks to `/check verify`.
+
 <!-- WEB-CHECKS:START -->
 Apply only scenarios relevant to the change and its risk. Use isolated fixtures and controlled service boundaries. Include affected consumers even when their own code did not change.
 

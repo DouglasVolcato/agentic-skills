@@ -1,7 +1,7 @@
 ---
 name: audit
 allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
-description: "Run /audit after scaffolding, on an existing codebase with missing or stale context, or for one area such as /audit src/auth. Trace the current implementation and record durable conventions in AGENTS.md. Preserve curated content and support optional compatibility pointers."
+description: "Run /audit after scaffolding or when project context is missing or stale. Trace live paths, map gaps before a global redesign or inspect an area such as /audit src/auth. Record durable conventions in AGENTS.md and preserve curated content."
 ---
 
 ## Output style (plain words, no dashes, no hyphens)
@@ -9,14 +9,14 @@ description: "Run /audit after scaffolding, on an existing codebase with missing
 <!-- OUTPUT-STYLE:START -->
 Use the user's language and plain words. No dashes or hyphens in prose. Keep code and identifiers intact. Recommend one next step or ask the pending question and stop. Ignore `.workflow/runs/` when selecting the docs base.
 
-Only for a factory handoff, return a final JSON event with host `id`, `target`, `revision`, skill `step`, known `mode` for scope, check or document, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Use an opaque host `question_id` for decisions. Include relative `artifact`, `evidence` paths and prior event IDs in `depends_on` when available. Only finished work may suggest `next` with applicable `next_mode`. Only the host logs or records explicit approval.
+Only for a factory handoff return JSON with host `id`, `target`, `revision`, skill `step`, applicable `mode` and `unit`, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Add `question_id` and `input_kind` for decisions, relative `artifact` and `evidence` paths, prior IDs in `depends_on`. Only finished work may suggest `next` with applicable `next_mode` and `next_unit`. Only the host logs and records `answered`, `approved` or `rejected`.
 <!-- OUTPUT-STYLE:END -->
 
 ## What this skill does
 
 Map project context for later work. Use the established artifact base and workspace, including `.workflow/` in projects with published docs. Paths below illustrate `docs/`.
 
-- Greenfield (no code yet): ask for coding standards, seed root `AGENTS.md` from the answers plus the build approach (name and one line principle) from the scope header if `/scope` set one. Runs after the project is scaffolded with its chosen stack (`/scope` → `/architect` decides the stack → scaffold → `/audit`); earlier is premature.
+- Greenfield after a runnable scaffold: capture standards, tooling decisions and the scope's build approach. Reuse existing decisions.
 - Brownfield, undocumented (code, no `AGENTS.md`): scan the whole project, write root `AGENTS.md` and nested `<area>/AGENTS.md` files, judging what is global (root) vs area specific (nested).
 - Brownfield, partially documented: check existing root and nested docs against the whole codebase; add only what is missing (new global facts, nested docs for undocumented areas); never clobber curated content.
 
@@ -28,7 +28,7 @@ Write durable knowledge to root and relevant nested `AGENTS.md` files. A sibling
 
 ## Scope
 
-An area path argument (e.g. `auth`, `src/payments`) triggers Phase 3. With no argument, the `Pre-flight` signals below route to Phase 0 (ambiguous: ask new vs existing), Phase 1 (greenfield: ask standards, seed root), Phase 2 (established, no root AGENTS.md: whole-repo scan), or Phase 4 (root AGENTS.md exists: gap-fill). A legacy `CLAUDE.md` with content but no `AGENTS.md` is migrated, then treated as Phase 4.
+Infer a global redesign inventory (e.g. `/audit global redesign <target>`) before considering area paths. Otherwise use Phase 3 for an area and preflight signals for the project. A legacy context requires permission to migrate.
 
 ## Acts vs asks
 
@@ -57,7 +57,7 @@ Gather several signals (a file count alone misleads: a scaffold inflates it, an 
 3. Look for a stack decision under `docs/specs/` or a foundation step in `docs/scope/`. Record `WORKFLOW_SETUP` only for a new scaffold without live features. Historical setup docs alone cannot classify a mature codebase as new.
 4. When mapping an existing feature, trace the active route or entry point to the current component, handler, permission rules and data source. Check flags, configuration and relevant tests. Separate reachable code, proposals, mocks and retired paths. Report uncertainty when a runtime condition cannot be established from source.
 
-Pick the first matching phase:
+For a global redesign with an existing product, use `modes/redesign.md` here and return. For ordinary context work pick the first matching phase:
 
 | Condition | Phase |
 |---|---|
@@ -67,7 +67,7 @@ Pick the first matching phase:
 | `ROOT_MISSING` with real feature code | Phase 2 |
 | Unclear scaffold or history | Phase 0, ask |
 
-If a new project's scaffold is still missing, suggest resolving the stack and running `/develop scaffold` before standards capture. Do not fabricate project conventions.
+Before new project capture, verify the scaffold and startup evidence. If missing, stop at the earliest gap. Suggest `/architect` for an undecided stack or `/develop scaffold` to create or verify the foundation.
 
 Monorepo (`MONOREPO=yes`): write shared conventions at root and add a light stub per workspace from its manifest, linked from root. A full scan follows on `/audit <workspace>` or first build there. Give each workspace a context file at its root and link any deeper area files from it. If a nested file exists without a workspace root file, ask whether to move it up or keep it and add a parent. Apply the legacy migration rule when needed.
 
@@ -93,7 +93,7 @@ Ask once using a picker or plain text. Recommend one option based on the stronge
 
 ### After all phases
 
-If no `AGENTS.md` was written when it should have been (the file is missing/empty), report the failure and do it again; don't relay success it didn't produce. Otherwise relay the report: what was discovered (2 to 4 bullets), what was written (file paths), what was proposed or skipped (if existing files were found).
+Verify actual changes. Report discoveries, writes, proposals and skips. A missing required file or unresolved choice leaves capture open. Respect refused or pending edits. For a scaffold use the capture handoff in `agent-prompt.md` even when current context needed no changes.
 
 ## Pattern presets
 
