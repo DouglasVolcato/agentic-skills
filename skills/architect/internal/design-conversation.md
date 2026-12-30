@@ -49,7 +49,7 @@ State it: *"Reading this as a new **FEATURE** on your existing stack (from `AGEN
 Walk unresolved decisions one at a time. Treat answers already present in the request, scope or approved experience as settled within their remit. Surface contradictions rather than repeating the interview. Never bundle a complete model, stack, endpoint table or requirements list into one accept or change question. Confirm the data model after its walk and the whole spec at the end.
 
 Mechanics (every question, no exceptions):
-- Use a picker or equivalent plain text in the user's language. Present real choices and mark exactly one `(recommended)` with a reason. Split rounds if needed. Preserve a free text option without duplicating one already supplied by the host.
+- Use a picker or equivalent plain text in English. Present real choices and mark exactly one `(recommended)` with a reason. Split rounds if needed. Preserve a free text option without duplicating one already supplied by the host.
 - Cover every open choice affecting the result, including tool and setup decisions. Generate options for this project.
 - Capability first, per the picker/custom slot mechanics above. Batch related questions up to 4 per call, run as many rounds as a stage needs, fold prior answers forward so it reads as one continuous interview.
 

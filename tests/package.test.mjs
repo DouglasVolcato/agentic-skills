@@ -10,7 +10,7 @@ test('plugin and distribution point at the same eleven independent skills', () =
   assert.equal(manifest.name, pkg.name);
   assert.equal(manifest.version, pkg.version);
   assert.ok(load('CHANGELOG.md').includes('## ' + pkg.version));
-  assert.ok(load('README.md').includes('Versão ' + pkg.version));
+  assert.ok(load('README.md').includes('Version ' + pkg.version));
   assert.equal(manifest.repository, pkg.homepage);
   const dir = new URL('../' + manifest.skills, import.meta.url);
   assert.deepEqual(readdirSync(dir).sort(), skills);
@@ -19,6 +19,40 @@ test('plugin and distribution point at the same eleven independent skills', () =
     const body = load(folder + 'SKILL.md');
     assert.equal(body.split(/\r?\n/)[1], 'name: ' + skill);
     assert.ok(load(folder + 'agents/openai.yaml').includes('$' + skill));
+  }
+});
+
+test('each standalone skill and delegated writing prompt requires English output', () => {
+  const instruction = 'Use plain English for all prompts, replies and generated documents.';
+  for (const skill of skills)
+    assert.ok(load('skills/' + skill + '/SKILL.md').includes(instruction), skill);
+  for (const file of ['.claude/agents/researcher.md', '.claude/agents/scout.md',
+    ...['architect','audit','check','document','sync','test'].map(skill =>
+      'skills/' + skill + (skill === 'check' ? '/review-agent-prompt.md' : '/agent-prompt.md'))])
+    assert.match(load(file), /\bEnglish\b/, file);
+});
+
+test('the README lists every skill and the user guides have working local links', () => {
+  const readme = load('README.md');
+  for (const skill of skills)
+    assert.ok(readme.includes('](skills/' + skill + '/SKILL.md)'), skill);
+  const root = new URL('../', import.meta.url);
+  const link = /\]\(([^)]+)\)|href="([^"]+)"/g;
+  for (const path of ['README.md','docs/conventions.md','docs/test-scenarios.md','docs/workflow-guide.md']) {
+    for (const match of load(path).matchAll(link)) {
+      const url = new URL(match[1] || match[2], new URL(path,root));
+      if (url.protocol !== 'file:') continue;
+      assert.ok(url.href.startsWith(root.href), path + ' links outside the package');
+      if (url.pathname.endsWith('/')) {
+        assert.ok(readdirSync(url).length);
+        continue;
+      }
+      const text = readFileSync(url, 'utf8');
+      if (!url.hash) continue;
+      const anchors = [...text.matchAll(/^#+ (.+)$/gm)].map(m =>
+        '#' + m[1].trim().toLowerCase().replace(/[^\w -]/g, '').replaceAll(' ', '-'));
+      assert.ok(anchors.includes(url.hash), path + ' links to missing ' + url.hash);
+    }
   }
 });
 

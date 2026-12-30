@@ -23,7 +23,7 @@ If a required section is missing or a field is blank/placeholder, add this line 
 - **`Alpha` tier** → recommend `Another model` for a foundational or risky spec, else offer without a strong push.
 - **`Prototype` tier, or no scope row** → recommend `Skip` (or `Same model` for a foundational spec).
 
-Offer these choices in the user's language using a picker or plain text. Identify unavailable options and recommend one feasible choice with a reason. Allow a custom answer.
+Offer these choices in English using a picker or plain text. Identify unavailable options and recommend one feasible choice with a reason. Allow a custom answer.
 - **question**: "Cross check this spec before you review it? (Recommended: `<tier-based pick>`.)"
 - **header**: "Cross check"
 - **options**:

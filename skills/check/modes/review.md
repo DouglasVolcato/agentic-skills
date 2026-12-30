@@ -22,7 +22,7 @@ Locate applicable project conventions, governing spec, approved brief and relate
 - `none-by-design` for an explicit alternative gate in project instructions or `test-preferences.json` with `tool: null` and a named `gate`.
 - `none-yet` only when no runner or alternative is specified. If evidence is unavailable or contradictory, state the uncertainty.
 
-Use `review-agent-prompt.md` and `review-guide.md` from this skill. For delegation, give the reviewer their accessible paths or contents, allowed scope and revision, comparison, file list, relevant context, test signal, language and output path. A reviewer without write access returns findings inline. Inline review follows the same rubric.
+Use `review-agent-prompt.md` and `review-guide.md` from this skill. For delegation, give the reviewer their accessible paths or contents, allowed scope and revision, comparison, file list, relevant context, test results, the English output requirement and the report path. A reviewer without write access returns findings inline. Inline review follows the same rubric.
 
 ## 4. Relay and stop
 

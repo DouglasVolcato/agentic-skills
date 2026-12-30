@@ -9,7 +9,7 @@ Keep checks local, including delegated work. Never create, copy, suggest, enable
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->
-Use the user's language and plain words. No dashes or hyphens in prose. Keep code and identifiers intact. Recommend one next step or ask the pending question and stop. Ignore `.workflow/runs/` when selecting the docs base.
+Use plain English for all prompts, replies and generated documents. Keep code, identifiers and existing translations intact. Avoid dashes and hyphens in prose. Give one next step or question, then stop. Exclude `.workflow/runs/` from docs discovery.
 
 Only for a factory handoff return JSON with host `id`, `target`, `revision`, skill `step`, applicable `mode` and `unit`, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Add `question_id` and `input_kind` for decisions, relative `artifact` and `evidence` paths, prior IDs in `depends_on`. Only finished work may suggest `next` with applicable `next_mode` and `next_unit`. Only the host logs and records `answered`, `approved` or `rejected`.
 <!-- OUTPUT-STYLE:END -->
@@ -27,7 +27,7 @@ Select one mode. Match complete words, preserving the target and any options. Lo
 
 Match `review area` before `review`. Accept `run` for `verify`. For `both`, offer review only after a feature pass. Never start it automatically. A global redesign unit follows its own handoff first.
 
-With a bare `/check`, target alone or unclear intent, present all four numbered choices in the user's language using a picker or plain text. Keep command identifiers unchanged. Accept a number, identifier or clear answer in that language. Retain any supplied target. Never default or silently substitute a mode. Wait for the choice.
+With a bare `/check`, target alone or unclear intent, present all four numbered choices in English using a picker or plain text. Keep command identifiers unchanged. Accept a number, identifier or unambiguous reply in any language. Retain any supplied target. Never default or silently substitute a mode. Wait for the choice.
 
 ## Bound the work
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "Workflow"
-  short_description: "Escolher o fluxo e o que revisar em cada etapa"
-  default_prompt: "Use $workflow para escolher o percurso mínimo e o próximo comando. Em mudanças visuais, diferencie ajuste local, jornada e redesign global. Pare no roteiro."
+  short_description: "Choose the next command and what to review at each step"
+  default_prompt: "Use $workflow to recommend the fewest steps for my request and tell me what to review at each step. For UI work, distinguish a local edit, a user journey and a global redesign. Stop after the recommendation."

@@ -1,4 +1,4 @@
 interface:
   display_name: "Test"
-  short_description: "Cobrir critérios de aceite com testes de regressão"
-  default_prompt: "Use $test para criar e executar os testes que cobrem a mudança e sinalizar o que ainda está sem evidência."
+  short_description: "Write and run regression tests for acceptance criteria"
+  default_prompt: "Use $test to turn the acceptance criteria and main risks into regression tests. Run them locally and report what passed, what failed and what remains untested."

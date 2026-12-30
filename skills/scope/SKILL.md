@@ -9,7 +9,7 @@ Keep checks local, including delegated work. Never create, copy, suggest, enable
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->
-Use the user's language and plain words. No dashes or hyphens in prose. Keep code and identifiers intact. Recommend one next step or ask the pending question and stop. Ignore `.workflow/runs/` when selecting the docs base.
+Use plain English for all prompts, replies and generated documents. Keep code, identifiers and existing translations intact. Avoid dashes and hyphens in prose. Give one next step or question, then stop. Exclude `.workflow/runs/` from docs discovery.
 
 Only for a factory handoff return JSON with host `id`, `target`, `revision`, skill `step`, applicable `mode` and `unit`, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Add `question_id` and `input_kind` for decisions, relative `artifact` and `evidence` paths, prior IDs in `depends_on`. Only finished work may suggest `next` with applicable `next_mode` and `next_unit`. Only the host logs and records `answered`, `approved` or `rejected`.
 <!-- OUTPUT-STYLE:END -->
@@ -26,7 +26,7 @@ Never pick tools: no provider, library, ORM, host, or BaaS chosen or named; that
 
 ## Decision panels (every user facing choice)
 
-For open choices, compare two to four concrete options in the user's language, recommend one with a reason and allow a custom answer. Use a picker when available or plain text. Never infer approval.
+For open choices, compare two to four concrete options in English, recommend one with a reason and allow a custom answer. Use a picker when available or plain text. Never infer approval.
 
 ## Artifact ownership
 

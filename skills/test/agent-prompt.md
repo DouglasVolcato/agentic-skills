@@ -1,6 +1,6 @@
 # Test writing assignment
 
-Work within the confirmed package, scope and revision. Use the selected runner, placement, file pattern and run decision. Read the relevant code, tests, conventions, requirements and approved design checks. Apply `writing-guide.md` from this skill.
+Write test descriptions in English. Work within the confirmed package, scope and revision. Use the selected runner, placement, file pattern and run decision. Read the relevant code, tests, conventions, requirements and approved design checks. Apply `writing-guide.md` from this skill.
 
 1. Match existing coverage by behavior. Extend the corresponding test file without duplicating or replacing the engineer's work. If an existing expectation contradicts the contract, surface the discrepancy before changing it.
 2. Follow existing names and layout. Give each case a descriptive outcome and a single reason to fail. Include applicable criterion IDs. Use synthetic fixtures and preserve unrelated files.

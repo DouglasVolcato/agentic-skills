@@ -10,7 +10,7 @@ Read this only when the stack walk (Stage c) settles one or more **new** tools (
 
 ## Offer the missing capability
 
-Explain in one sentence where a skill could supply conventions or a connected service could supply live context. Use the engineer's language, suggest one choice with a reason, and allow free text.
+Explain in one sentence where a skill could supply conventions or a connected service could supply live context. Suggest one choice in English, explain why and allow free text.
 
 1. **Find them for me.** Search only for uncovered tools in scope. A search grants no installation or connection rights.
 2. **I will name them.** Use only the named candidates. Run no search.

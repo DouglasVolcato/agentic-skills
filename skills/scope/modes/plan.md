@@ -93,7 +93,7 @@ Citations are gated by Step 6b: ask that panel first (or confirm the chosen leve
 ### Step 6b: References consent (one panel, covers sources AND links)
 
 Ask ONE consent question governing both the `(basis: …)` citations and any reference links (one clear ask, not two). Panel; record the outcome as the References level:
-- Ask in the user’s language about sources, explaining that verifying links involves external lookups.
+- Ask in English about sources, explaining that verifying links involves external lookups.
 - header: "References"
 - options:
   - `No references, keep it clean (recommended)`

@@ -1,72 +1,87 @@
-# Guia de uso
+# Workflow guide
 
-O [roteador](../skills/workflow/SKILL.md) lê o contexto e recomenda o próximo pedido. Pode começar por qualquer skill. Cada etapa termina com um resultado para revisar, uma dúvida ou um impedimento. Uma recomendação de próximo passo nunca concede permissão.
+Start with the skill that answers your current question. If you are unsure where to begin, give [`/workflow`](../skills/workflow/SKILL.md) your goal and any constraints. It reads the available context and suggests one next command. You decide whether to run it.
 
-## Exemplo de ponta a ponta
+## Tracking a repair
 
-Uma oficina quer reduzir as ligações de clientes que desejam saber o andamento do conserto.
+A repair shop wants fewer calls from customers asking when their repairs will be ready. The team starts by comparing two ways to keep customers informed. It chooses a status page and discovers that customers also need a way to approve an estimate.
 
-| Etapa | Pedido ou ação | O que avaliar antes de continuar |
+Each row is a separate request. Review the result, resolve any open question and stop if a prerequisite is missing. If you only want ideas, the first row is enough.
+
+| Step | Request | What to look for |
 | --- | --- | --- |
-| 1 | `/scope brainstorm acompanhamento do conserto` | Comparar, por exemplo, aviso de mudança de estado e consulta pelo cliente. Escolher uma alternativa. |
-| 2 | `/scope Planeje a consulta pelo cliente` | Quem pode ver o quê? O cliente reconhece o andamento e sabe quando precisa agir. A oficina registra a atualização. |
-| 3 | `/design consulta do conserto` | Comparar os percursos no celular e no desktop. Distinguir orçamento pendente, já aprovado e preço alterado. Escolher a direção e revisar a proposta completa antes de aprovar aquela versão. |
-| 4 | `/architect aprovação de orçamento` | Ligar os critérios `UX-N` aos `AC-N`. Conferir preço, validade e acesso ao confirmar. Mostrar a diferença e obter nova confirmação se o preço mudar. |
-| 5 | `/develop aprovação de orçamento` | Implementar o fluxo e a recuperação. Se a resposta se perder, consultar o estado da aprovação antes de repetir. |
-| 6 | `/check verify aprovação de orçamento` | Observar o resultado real com dados fictícios. Uma resposta tardia não apaga texto digitado depois. Um envio confirmado produz um único efeito. |
-| 7 | `/test aprovação de orçamento` | Cobrir as condições de risco. Comparar o mesmo orçamento no detalhe, histórico e resumo respeitando período, escopo e tempo de atualização. |
-| 8 | `/check review aprovação de orçamento` | Relacionar os achados às alterações e declarar os limites da revisão. |
-| 9 | `/document pr` | Separar comportamento observado, riscos e verificações pendentes. |
-| 10 | `/sync` | Atualizar só o contexto afetado. Se uma tela saiu de uso, apontar a decisão a rever e preservar o histórico. |
+| 1 | `/scope brainstorm repair updates` | Compare sending a notification whenever the status changes with letting customers check progress themselves. Choose one approach. |
+| 2 | `/scope plan a repair status page` | Define who can see each repair. Staff can record an update. Customers can tell what has happened and whether they need to act. |
+| 3 | `/design repair status page` | Compare mobile and desktop flows. Can customers distinguish a pending estimate, an approved estimate and a revised price? Pick a direction, then review the full proposal before approving that revision. |
+| 4 | `/architect estimate approval` | Link each design criterion (`UX-N`) to an acceptance criterion (`AC-N`). Check access, price and expiry at confirmation. If the price changes, show the difference and ask again. |
+| 5 | `/develop estimate approval` | Implement approval and recovery. If the response is lost, check whether the shop already received the approval before retrying. |
+| 6 | `/check verify estimate approval` | Run the flow with fictional data. Confirm that a late response preserves newer input and a confirmed submission records exactly one approval. |
+| 7 | `/test estimate approval` | Cover the failure cases. Compare the same estimate in the detail view, history and summary using the same date range and access scope. Allow for each view's refresh interval. |
+| 8 | `/check review estimate approval` | Tie each finding to a specific change and identify what the review could not establish. |
+| 9 | `/document pr` | Draft a pull request description that separates observed behavior, risks and outstanding checks. |
+| 10 | `/sync` | Update only the affected project context. If the team retired a screen, preserve its history and flag the decision that needs another look. |
 
-A sequência ilustra uma entrega de maior risco. Aplique as etapas pertinentes ao pedido. Um pedido de ideias pode terminar na primeira linha. Uma alteração de texto com padrão conhecido pode seguir direto para implementação.
+## Choosing a starting point
 
-## Como adaptar
+- **New product.** Plan the product with `/scope <product>`. Settle the foundation with `/architect`, bringing in `/design` earlier if the experience affects technical choices. After confirmation, use `/develop scaffold` to create the project and `/audit` to capture the patterns in use. Run `/scope` without arguments to reconcile the plan. Use `/develop tooling` only for setup that remains open.
+- **Existing product.** Start with the plan and conventions you have. Use `/audit <area>` to fill a specific gap. With an existing plan, `/scope` reconciles progress and `/scope <feature>` adds a missing feature. An agreed copy change can go straight to `/develop`.
+- **Bug.** Use `/debug <symptom>` to reproduce the issue and isolate its cause. For diagnosis alone, stop there. For a requested fix, repeat the original observation after the change. Add `/test` if regression coverage is missing. Ask the decision owner if the intended behavior is unclear.
+- **Review.** Use `/check review area repair status` for a static review of existing requirements and controls, even with no code changes. Use `/check review repair status` for a diff. To observe a running product, choose `/check verify repair status`. The `both` mode verifies first and offers a separate diff review after a feature passes.
+- **Tutorial.** Compare doing the task unaided, with a hint and with guided practice. Isolate practice data so no real writes, messages, queued jobs or telemetry occur. Use a static walkthrough if isolation is uncertain.
+- **Motion and 3D.** Identify what the effect helps people understand. Repeat the same task with reduced motion, without graphics acceleration and with accessible controls. Keep the selected item recognizable and the action available in every version.
 
-- **Projeto novo** · Decida a base em `/architect`, crie a estrutura com `/develop scaffold` e observe o que existe em `/audit`. Volte a `/scope` sem argumentos para conferir a captura de padrões e use `/develop tooling` apenas se a configuração estiver pendente. Antecipe `/design` quando a experiência mudar a decisão técnica.
-- **Projeto existente**. Começar com o contexto disponível. Se faltar informação numa área, usar `/audit <área>`. Em projeto com escopo, `/scope` sem argumento reconcilia o plano e `/scope <funcionalidade>` inclui uma entrega.
-- **Bug**. Usar `/debug` para reproduzir, isolar a causa, corrigir e repetir a observação. Acionar `/test` se ainda faltar um teste de regressão. Se o problema for uma decisão em aberto, voltar a quem a define.
-- **Revisão de área**. `/check review area consulta do conserto` examina controles e requisitos mesmo sem alterações. A revisão é estática. `/check verify` exige observação da execução. O modo `both` verifica e oferece revisar as alterações depois do sucesso.
-- **Tutorial**. Comparar tarefa sem ajuda, dica e prática guiada. A prática usa dados fictícios isolados, sem gravações, envios, filas ou telemetria real. Se o isolamento for incerto, usar um roteiro estático.
-- **Experiência visual**. Usar movimento ou 3D quando ajudarem a entender a tarefa. Conferir o mesmo exemplo em condições de movimento reduzido, sem aceleração gráfica e com controle acessível. Manter a ação disponível e a seleção reconhecível.
+The feature's workflow tier overrides the project default. Each tier builds on the previous one.
 
-O nível da funcionalidade prevalece sobre o padrão do projeto. `Prototype` inclui autoverificação. `Alpha` acrescenta verificação em execução. `Beta` inclui testes. `GA` acrescenta revisão e documentação. Registrar lacunas, inclusive quando o engenheiro dispensa uma etapa.
-
-## Redesign global de um ERP
-
-O responsável quer atualizar todas as páginas. No painel, a profundidade destaca a série selecionada. Na consulta de pedidos, o valor selecionado continua legível sem movimento. Na edição, a prioridade é completar a tarefa sem perder o rascunho.
-
-| Pedido | Resultado a revisar |
+| Tier | Checks added |
 | --- | --- |
-| `/audit global redesign erp` | Mapa em conversa das rotas, perfis, estados, componentes compartilhados e lacunas de evidência. Reaproveite um mapa atual. |
-| `/scope global redesign erp` | Um plano. O piloto P1 cobre painel, navegação e uma consulta representativa. W1 cobre outras listas. W2 cobre formulários. Cada tela tem identificador, estado e referência ao antes. |
-| `/design erp` | Compare profundidade estática com movimento opcional. Revise hierarquia, toque, teclado, contraste, redução de movimento e alternativa sem gráficos. Aprove uma revisão do desenho. |
-| `/architect erp` | Confirme o vínculo de cada critério visual com a tarefa, o orçamento de carregamento e interação, o isolamento e a reversão. Uma proposta alterada aguarda nova confirmação. |
-| `/develop pilot erp` | Inspecione a base compartilhada no piloto. Mantenha as demais páginas no comportamento anterior. |
-| `/check verify erp P1` | Compare a mesma tarefa, conta fictícia, estado, tema e larguras. Confira leitura dos dados, filtre, abra o detalhe e volte. Meça o custo com e sem efeitos e teste reverter. |
-| `/design erp pilot` | Decida sobre a expansão com as revisões, a identificação da implementação e a evidência à vista. A recusa preserva os resultados e bloqueia os lotes. |
-| `/develop wave erp W1` → `/check verify erp W1` | Migre só o lote elegível. Se a navegação comum quebrar o foco, corrija, repita a comparação e mantenha W2 em espera. |
-| `/check verify erp` | Depois dos lotes, confira todas as telas previstas na versão integrada. Complete os testes, a revisão e a documentação aplicáveis. Use `/sync` para reconciliar o plano. |
+| `Prototype` | The implementation self-check in `/develop` |
+| `Alpha` | Runtime verification with `/check verify` |
+| `Beta` | Regression coverage with `/test` |
+| `GA` | A change review with `/check review`, preferably by an independent reviewer, and delivery notes with `/document` |
 
-**Exemplo de retomada** · P1 passou, mas o responsável recusou o movimento do painel. O agente seguinte encontra a recusa no desenho e a comparação no relatório. Ele corrige o piloto, atualiza decisões afetadas e mede novamente. Só um novo aceite da versão conferida permite migrar W1. A entrega fica em andamento até o encerramento explícito.
+Record gaps, including checks the engineer explicitly skips. A global redesign requires a verified pilot and human approval to expand at every tier.
 
-## Arquivos e responsabilidades
+## Global ERP redesign
 
-Respeite a base existente no espaço de trabalho. Os exemplos assumem `docs/`. Quando essa pasta publica documentação, use `.workflow/`. A presença isolada de `.workflow/runs/` não muda a base.
+A team wants to refresh every page of its enterprise resource planning system. On the dashboard, depth should help people identify the selected data series. On the orders page, the selected value should remain legible without motion. When editing an order, people should be able to finish without losing a draft.
 
-| Registro | Responsabilidade |
+Use `erp` as the project identifier in this example. The team makes two separate decisions. First it approves a design brief. After trying the pilot, it decides whether to extend that build to more screens.
+
+| Request | What to review |
 | --- | --- |
-| `scope/` | `/scope` organiza o plano. As etapas atualizam somente o progresso que conseguem demonstrar. |
-| `AGENTS.md` da raiz ou área | `/audit` cria contexto. `/sync` reconcilia mudanças pontuais. Ponteiros específicos de um cliente são opcionais. |
-| `design/<alvo>.md` | `/design` registra uma revisão proposta ou aprovada. Mudanças de conteúdo reabrem a decisão. |
-| `design.md` e tema real | `/develop` mantém convenções visuais e valores no sistema do produto. |
-| `specs/` | `/architect` separa a confirmação da revisão (`Ratification`) do andamento da entrega (`Status`). Uma hipótese autorizada em `/develop` permanece `Assumed` até ratificação. |
-| `verify.md` e `reviews/` | `/check` identifica o que foi observado ou revisado na versão correspondente. |
-| Testes e preferências | `/test` aproveita o projeto. Uma verificação alternativa fica explícita. |
-| PR, changelog, notas e incidentes | `/document` escreve para os leitores da entrega. |
+| `/audit global redesign erp` | Reuse a current inventory if available. Otherwise map routes, roles, states, shared components and evidence gaps in the conversation. |
+| `/scope global redesign erp` | Keep one plan. Pilot `P1` covers the dashboard, navigation and an order search. Wave `W1` covers other lists and `W2` covers forms. Give each screen a stable ID, a status and a reference to its baseline. |
+| `/design erp` | Compare static depth with optional motion. Check hierarchy, touch, keyboard access, contrast, reduced motion and the fallback when graphics fail. Approve a specific revision of the brief. |
+| `/architect erp` | Connect each visual criterion to a task. Confirm loading and interaction budgets, pilot isolation and rollback. A revised proposal needs fresh confirmation. |
+| `/develop pilot erp` | Inspect the shared components in the pilot. Confirm that screens outside the pilot keep their previous behavior. |
+| `/check verify erp P1` | Compare the same task, fictional account, starting state, theme and viewport widths before and after the change. Read the data, filter orders, open a detail view and return. Measure performance with and without effects. Test rollback. |
+| `/design erp pilot` | After the pilot passes, show the brief and specification revisions, build ID and evidence. Ask the decision maker whether to expand. Keep the results and block the waves if they decline or leave the decision open. |
+| `/develop wave erp W1` then `/check verify erp W1` | Migrate only the approved, eligible wave. If shared navigation breaks keyboard focus, fix it and repeat the comparison. Hold `W2` until prerequisites pass, then repeat the two commands with `W2`. |
+| `/check verify erp` | After all waves, check every planned screen in the integrated build. Complete applicable tests, review and documentation. Reconcile the plan with `/sync`. Only an explicit decision closes the feature. |
 
-## Retomada por outro agente
+**If the pilot passes but the owner declines.** Suppose the owner dislikes the dashboard motion. The next agent finds the reason in the brief and the comparison in the verification report. It corrects the pilot, revisits any affected decisions and measures the new build. If only the implementation changed, keep both document revisions and assign a fresh build ID. Wait for approval of the newly verified pilot before starting `W1`.
 
-Leia a tarefa, a revisão, os critérios e a evidência atual. Volte ao primeiro ponto afetado se a base mudou. Preserve resultados independentes. Verifique o estado antes de repetir qualquer ação interrompida.
+## Where decisions live
 
-Uma fábrica pode usar o [contrato de eventos](../skills/workflow/factory.md). O executor guarda a pergunta em local privado e envia apenas o seu identificador. A referência aponta para uma decisão de uma revisão específica. A aprovação do desenho não autoriza publicação. Quem recebe `review_next` confere permissões e evidências antes de iniciar o próximo modo. O utilitário é opcional.
+Keep the workspace's existing layout. The paths below assume `docs/` as the base for workflow records. Use `.workflow/` when `docs/` publishes a documentation site. A local `.workflow/runs/` directory alone has no effect on that choice.
+
+| Record | Who maintains it |
+| --- | --- |
+| `scope/` | `/scope` owns the plan. Other skills update only the progress they can demonstrate. |
+| Root or area `AGENTS.md` | `/audit` captures project context. `/sync` updates affected guidance. References for specific clients are optional. |
+| `design/<slug>.md` | `/design` records proposed and approved revisions. Changing the content reopens approval. |
+| `design.md` and the product theme | `/develop` keeps shared visual conventions and theme values in sync with the implementation. |
+| `specs/` | `/architect` tracks confirmation of a decision (`Ratification`) separately from delivery progress (`Status`). An authorized assumption in `/develop` stays `Assumed` until ratified. |
+| `verify.md` and `reviews/` | `/check` identifies the revision and records what it observed or reviewed. |
+| Tests and test preferences | `/test` reuses the project's setup and documents any alternative checks. |
+| Pull request descriptions, changelogs, release notes and incident reports | `/document` writes for the people who will use each record. |
+
+## Resuming work
+
+Read the task, revision, acceptance criteria and current evidence. If something changed, return to the earliest affected decision or check. Keep independent results. Before repeating an interrupted action, inspect what already took effect.
+
+## Optional local factory log
+
+A host that coordinates agents can use the [factory event contract](../skills/workflow/factory.md). Only the host writes the local log. It keeps questions and answers private and uses an identifier to link a decision to its exact revision. Design approval grants no permission to publish.
+
+A `review_next` result suggests a candidate step. Check the evidence and permissions before starting it. The log and its helper are optional. To rehearse a handoff, use the [test scenarios](test-scenarios.md).

@@ -1,6 +1,6 @@
 # Spec Writing Guide (main thread)
 
-As the main author, use the inputs from *Write the spec* in `SKILL.md`. Compare options using evidence from this project. Recommend an approach the team can build, maintain and recover. Make uncertainty and tradeoffs explicit. Avoid claims about unmeasured capacity, market share or operating limits.
+Write the spec in English using the inputs from *Write the spec* in `SKILL.md`. Compare options using evidence from this project. Recommend an approach the team can build, maintain and recover. Make uncertainty and tradeoffs explicit. Avoid claims about unmeasured capacity, market share or operating limits.
 
 ## Context (from the design conversation and pre-flight)
 

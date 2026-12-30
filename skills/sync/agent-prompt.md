@@ -1,6 +1,6 @@
 # Sync Maintenance Guide (main thread)
 
-You, the main thread, read and follow this at write time (Step 3). Read each ALL_CAPS placeholder as the matching input you gathered in the earlier steps.
+Write updates in English at Step 3. Preserve existing labels and quoted material. Read each ALL_CAPS placeholder as the matching input you gathered in the earlier steps.
 
 ---
 

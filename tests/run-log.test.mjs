@@ -154,7 +154,7 @@ test('all four check modes round trip and a started review must retain its mode'
 test('a pending decision is bound to completed upstream events', t => {
   const { run } = workspace(t);
   const source = { ...proposal, step:'scope', mode:'plan', status:'passed',
-    artifact:'docs/scope/scope.md', evidence:['docs/reviews/escopo.md'] };
+    artifact:'docs/scope/scope.md', evidence:['docs/reviews/scope.md'] };
   run(source);
   run({ ...source, id:'skip', status:'skipped' });
   const ask = { ...proposal, id:'e2', question_id:'q1', depends_on:['e1'] };

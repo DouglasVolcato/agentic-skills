@@ -1,6 +1,6 @@
 # Evidence and writing guide
 
-Match the chosen template, audience and local style. Use existing release and incident directories when defined. Keep the useful parts brief. Remove empty optional sections.
+Write in English for the intended audience. Use the chosen template and local structure. Use existing release and incident directories when defined. Keep the useful parts brief. Remove empty optional sections.
 
 - **Observed.** Tie each result to the relevant revision, source and actual check. A changed file establishes an implementation change. A passing journey establishes behavior under the tested conditions. A click alone proves no conversion.
 - **Hypothesis.** Name an unconfirmed explanation or expected benefit and the observation needed to test it. Never invent a timeline, cause, impact or metric. For an incident use the confirmed order of action, effect, response and recovery where known.

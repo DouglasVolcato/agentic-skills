@@ -1,4 +1,4 @@
 interface:
   display_name: "Debug"
-  short_description: "Reproduzir o erro, corrigir a causa e verificar"
-  default_prompt: "Use $debug para reproduzir o problema, encontrar a causa e confirmar a menor correção possível."
+  short_description: "Reproduce a bug, find its cause and verify the fix"
+  default_prompt: "Use $debug to reproduce this bug, isolate its cause and verify the smallest fix by repeating the failing steps. Flag any missing regression test."

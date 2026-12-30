@@ -1,6 +1,6 @@
 # Audit Writing Guide (main thread)
 
-Write the `AGENTS.md` context yourself. Use the inputs gathered in pre-flight and the selected phase. Base paths and context on the actual workspace.
+Write new `AGENTS.md` entries in English. Use the inputs gathered in pre-flight and the selected phase. Base paths and context on the actual workspace.
 
 For existing features trace an active entry point through the current handler or component, access rules, data source and dependent surfaces. Check registered routes, imports, flags and relevant tests. Treat specs, old pages, screenshots and test fixtures as clues. Distinguish a mock from an enforced rule. Report source evidence separately from runtime observations. If an old path is unreachable or has a replacement, name both and report the contradiction. Never infer that an unavailable route was removed from an incomplete scan.
 

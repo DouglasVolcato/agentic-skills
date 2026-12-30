@@ -4,6 +4,8 @@ Keep checks local, including delegated work. Never create, copy, suggest, enable
 
 Only a configured host records events, verifies human identity and authorizes one step at a time. `/workflow` advises in read only mode. Keep questions, answers, exact invocation arguments and permissions private, keyed by run and event. Never log secrets, personal data, commands or file bodies.
 
+Write prompts and summaries in English. Keep event identifiers, paths and evidence references unchanged.
+
 ## Contract
 
 - One run per `target`. Use short opaque identifiers (letters, digits, underscores or hyphens, first character alphanumeric, up to 80 characters). Each event needs unique `id`, `target`, `step` without slash, `revision` and `status`. Use relative paths for `artifact` and the `evidence` list. Link current `passed` or `approved` event IDs in `depends_on`.

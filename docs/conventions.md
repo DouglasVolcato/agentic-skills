@@ -1,18 +1,21 @@
-# Convenções de autoria
+# Writing a skill
 
-## Quando alterar uma skill
+Each skill owns one kind of decision or task. Add a new rule to the skill that acts on it and a matching scenario to the skill that checks the result. Put longer guidance in a separate file and tell the reader when to open it.
 
-Cada comando atende a uma decisão ou tarefa distinta. Acrescente um princípio ao comando responsável e um caso verificável a quem valida a entrega. Mantenha referências longas ou específicas fora do caminho comum. Diga em que situação ler cada arquivo opcional.
+## Write for the next person
 
-- Escreva a instrução operacional em inglês. Responda no idioma do pedido. Preserve comandos, nomes de campos e identificadores de critérios.
-- Use condições observáveis. Indique o que examinar, quando perguntar, o que registrar e onde parar.
-- Aproveite decisões válidas. Apresente alternativas reais e recomende uma com justificativa quando houver uma escolha de produto ou de engenharia. Para escolher uma operação, mostre os modos disponíveis sem executar um por conta própria.
-- Descreva a capacidade necessária. Deixe comandos específicos em exemplos ou adaptadores opcionais. Indique o limite da evidência quando faltar uma ferramenta.
-- Mantenha cada diretório utilizável isoladamente. Referências locais usam caminhos relativos à raiz da skill. Preserve a igualdade dos blocos compartilhados e os limites de tamanho.
-- Comece a resposta pelo resultado. Aponte o arquivo, a lacuna relevante e o próximo pedido ou pergunta. Gere o evento de fábrica somente quando solicitado. Leia o [contrato](../skills/workflow/factory.md) ao alterar esse formato.
+- Use plain English for instructions, examples, prompts, questions, replies and documents. Accept clear input in any language. Preserve exact commands, paths, field names, criterion IDs, quoted evidence and existing product translations.
+- Name the inputs to inspect, the decision that needs a person, the output to save and the point to stop. Make success observable.
+- Reuse current decisions. When a product or engineering choice is open, compare realistic alternatives and explain the recommendation. When the person needs to choose an operation, show the available modes and wait.
+- Describe the capability needed. Keep tool names in examples or optional adapters. If a tool is missing, explain what you could verify.
+- Lead with the result, link the evidence and give one next command or question. Return a factory event only when requested. Check the [event contract](../skills/workflow/factory.md) before changing its format.
 
-## Antes de publicar
+## Keep each skill portable
 
-Mantenha os testes locais. Nunca inclua GitHub Actions em projetos, modelos ou pacotes, nem recomende, habilite ou dispare execuções. Verifique os gatilhos existentes antes de enviar alterações ou abrir uma solicitação de integração. Se houver risco de execução, pare antes da publicação e informe o motivo.
+Each folder must work on its own. Resolve supporting files relative to that skill. Keep shared instruction blocks identical and respect existing size limits. Keep the [workflow guide](workflow-guide.md), [test scenarios](test-scenarios.md) and command examples aligned.
 
-Confira o diff e os exemplos. Execute `npm test` na raiz para verificar tamanho, metadados, referências locais e o contrato de retomada. Ensaie o comportamento alterado num projeto descartável com dados fictícios. Verifique também a pausa, o que foi gravado e o que deve permanecer intacto. Mantenha manifesto e pacote na mesma versão.
+## Check before publishing
+
+Keep checks local, including delegated work. Never create, copy, suggest, enable, trigger or rerun GitHub Actions. Before publishing check for triggers. If a run is possible or uncertain, stop and report.
+
+Read the diff and run `npm test` at the package root. Check metadata, size limits, local links, examples and resumption behavior. Exercise the changed path in a disposable project with synthetic data. Verify the pause, the saved files and the parts that must stay untouched. Keep package, plugin and README versions aligned.

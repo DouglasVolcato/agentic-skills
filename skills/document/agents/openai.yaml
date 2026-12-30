@@ -1,4 +1,4 @@
 interface:
   display_name: "Document"
-  short_description: "Documentar a entrega com base nas mudanças reais"
-  default_prompt: "Use $document para redigir o resumo desta mudança a partir do código e das evidências disponíveis."
+  short_description: "Draft a PR, changelog, release note or postmortem"
+  default_prompt: "Use $document to draft a summary from the actual changes and available test results. Ask if the format is unclear. Separate confirmed outcomes from open questions."

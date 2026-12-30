@@ -1,4 +1,4 @@
 interface:
   display_name: "Scope"
-  short_description: "Explorar ideias e planejar produtos, SaaS e funcionalidades"
-  default_prompt: "Use $scope para explorar a ideia ou planejar a entrega conforme o pedido. Em um redesign global, registre o piloto e os lotes em um plano único."
+  short_description: "Explore product ideas and plan features or redesigns"
+  default_prompt: "Use $scope to compare product ideas or plan a feature I have chosen. For a global redesign, put the pilot, rollout waves and dependencies in one plan."

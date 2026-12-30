@@ -9,7 +9,7 @@ Keep checks local, including delegated work. Never create, copy, suggest, enable
 ## Output style (plain words, no dashes, no hyphens)
 
 <!-- OUTPUT-STYLE:START -->
-Use the user's language and plain words. No dashes or hyphens in prose. Keep code and identifiers intact. Recommend one next step or ask the pending question and stop. Ignore `.workflow/runs/` when selecting the docs base.
+Use plain English for all prompts, replies and generated documents. Keep code, identifiers and existing translations intact. Avoid dashes and hyphens in prose. Give one next step or question, then stop. Exclude `.workflow/runs/` from docs discovery.
 
 Only for a factory handoff return JSON with host `id`, `target`, `revision`, skill `step`, applicable `mode` and `unit`, and `status` (`needs_input`, `passed`, `failed`, `blocked`, `not_run`, `skipped`). Add `question_id` and `input_kind` for decisions, relative `artifact` and `evidence` paths, prior IDs in `depends_on`. Only finished work may suggest `next` with applicable `next_mode` and `next_unit`. Only the host logs and records `answered`, `approved` or `rejected`.
 <!-- OUTPUT-STYLE:END -->
@@ -58,7 +58,7 @@ Only for newly introduced tools that change an enduring workflow, identify uncov
   **Asking is mandatory. Searching is not.** Nothing is searched, fetched, installed, or spawned for Agent Skill and MCP discovery until the engineer has picked. Offer four choices: find them for me, I will name the ones I want, no and record the decline, or not now. Only the first may run a search command. Never silently skip the offer, and never run a search before the engineer agrees to one.
   <!-- TOOL-CONSENT:END -->
 
-  Explain the missing capability in the user's language. With consent, use an available trusted catalog or connector inventory. Show evidence and scope of access. A missing catalog never blocks reconciliation. Install or connect only the selected items with authorization. Record only verified installations, selected recommendations, confirmed connections and explicit declines. Deferral is not a decline.
+  Explain the missing capability in English. With consent, use an available trusted catalog or connector inventory. Show evidence and scope of access. A missing catalog never blocks reconciliation. Install or connect only the selected items with authorization. Record only verified installations, selected recommendations, confirmed connections and explicit declines. Deferral is not a decline.
 
 ### 3. Do the maintenance (main thread)
 

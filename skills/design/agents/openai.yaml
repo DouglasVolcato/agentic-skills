@@ -1,4 +1,4 @@
 interface:
   display_name: "Design"
-  short_description: "Comparar experiências e revisar a expansão do piloto"
-  default_prompt: "Use $design para comparar a tarefa no celular e no desktop. Em redesign global, separe a aprovação da direção visual da decisão sobre o piloto verificado."
+  short_description: "Compare interface options and review redesign pilots"
+  default_prompt: "Use $design to compare ways to complete this task on mobile and desktop. For a global redesign, let me approve the visual direction first and decide whether to expand after pilot verification."

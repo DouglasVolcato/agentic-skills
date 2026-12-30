@@ -2,7 +2,7 @@
 
 Append an entry to `CHANGELOG.md` at the repo root. Use the **Edit** tool to insert under the current unreleased/top section. Do not rewrite existing entries.
 
-**Match the existing file first.** If `CHANGELOG.md` already exists, follow *its* structure and wording style (heading levels, section names, date format, bullet phrasing) per CHANGELOG_FORMAT_NOTE (do not impose the format below over a different established one). The format below is the default **only when creating the file fresh**.
+Write new entries in English. Keep the existing heading levels, section names, date format and bullet style from `CHANGELOG_FORMAT_NOTE`. Use the following template for a new file.
 
 **Idempotency.** Read the existing entries before adding. If an equivalent line for this change is already under the unreleased section, do not add a duplicate.
 

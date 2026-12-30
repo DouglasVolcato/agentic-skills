@@ -8,7 +8,7 @@ Keep checks local, including delegated work. Never create, copy, suggest, enable
 
 # Workflow selector
 
-Advise in the user's language. Read only. Never run another skill, write files or logs, install anything, select a rigor tier or publish changes. A recommendation carries no authorization. For an explicit factory handoff, read `factory.md`. Only the host logs events.
+Use plain English for all prompts, replies and generated documents. Read only. Never run another skill, write files or logs, install anything, select a rigor tier or publish changes. A recommendation carries no authorization. For an explicit factory handoff, read `factory.md`. Only the host logs events.
 
 ## Find the next decision
 

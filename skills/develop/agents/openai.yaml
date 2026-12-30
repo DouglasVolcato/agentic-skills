@@ -1,4 +1,4 @@
 interface:
   display_name: "Develop"
-  short_description: "Implementar o que foi decidido e conferir a mudança"
-  default_prompt: "Use $develop para implementar a mudança autorizada, respeitar o projeto e mostrar o que foi conferido. Em redesign global, limite a execução ao piloto ou ao lote aprovado."
+  short_description: "Build and check an approved change, pilot or wave"
+  default_prompt: "Use $develop to implement the approved change using the project's conventions and show me what you checked. For a global redesign, limit the work to the authorized pilot or wave."

@@ -1,28 +1,28 @@
-# Histórico de versões
+# Changelog
 
 ## 1.2.0
 
-Continuam disponíveis as mesmas 11 skills. A execução manual segue independente de ferramentas específicas.
+All 11 skills remain available. You can use them manually without a specific provider or runtime.
 
-- O pacote exclui o workflow herdado de GitHub Actions. Cada skill orienta a validação local e evita disparos remotos em todos os projetos.
-
-- O roteiro distingue brainstorm de produto, projeto novo, funcionalidade com ou sem plano, diagnóstico, correção, revisão visual, mudança de jornada, redesign global e refatoração técnica.
-- Projetos novos separam a decisão da base, a criação da estrutura, a captura de padrões e a configuração opcional. Projetos existentes reaproveitam documentos locais e decisões atuais.
-- O redesign global organiza superfícies e lotes em um plano. A direção visual e a expansão do piloto exigem decisões distintas. Cada unidade preserva evidências, alternativa sem efeitos e reversão. A verificação integrada antecede o encerramento.
-- Especificações novas ou alteradas registram revisão e confirmação. Projetos anteriores podem usar a decisão comprovada da mesma versão. Concluir verificações mantém o encerramento sob controle do responsável.
-- O registro opcional aceita respostas e recusas, preserva o modo e a unidade e bloqueia dependências desatualizadas. Na retomada de registros antigos, o executor pede os dados ausentes. Integrações devem tratar `review_answer` e fornecer o modo de destino quando aplicável.
+- Instructions, prompts, skill outputs and user guides now use English, even when the request is in another language. Existing project locales and identifiers stay intact.
+- The package excludes the inherited GitHub Actions workflow. Every skill keeps checks local and stops before publication if the operation could trigger a remote run.
+- `/workflow` recommends a path for product discovery, a new project, a feature with or without a plan, diagnosis, a bug fix, a visual review, a change to a user journey, a global redesign or a technical refactor.
+- New projects separate foundation decisions, scaffolding, recording conventions and optional setup. Existing projects reuse local documents and decisions that still apply.
+- A global redesign keeps the screens, pilot and rollout waves in one plan. First, approve the visual direction. Once the pilot passes verification, decide whether to expand it. Each pilot or wave includes evidence, an alternative without visual effects and a rollback plan. The final check covers the whole system.
+- New and revised specifications record the revision and its approval. Existing projects can reuse documented approval for the same revision. The person responsible decides when to close the work after verification.
+- The optional run log records answers and rejections, retains the mode and unit, and blocks progress when dependencies are stale. When resuming from older logs, the host asks for missing details. Integrations must handle `review_answer` and supply `next_mode` when applicable.
 
 ## 1.1.0
 
-As 11 skills mantêm os mesmos nomes. A atualização preserva o trabalho já registrado no projeto.
+All 11 skills kept their names. The update preserved work already recorded in the project.
 
-- `/scope` separa as decisões de produto das escolhas visuais. `/workflow` indica o ponto de retomada e os riscos relevantes.
-- `/audit` e `/sync` distinguem fluxos ativos de exemplos antigos. `/architect` considera volume, custo de falha, condições que podem mudar e os efeitos sobre registros relacionados.
-- `/design` e `/develop` tratam resposta incerta, rascunhos recentes, acessibilidade, troca de conta e alternativas para gestos ou 3D. Tutoriais usam prática isolada ou instruções estáticas.
-- `/check` apresenta os quatro modos no idioma do pedido. `/test` verifica as situações de risco e a consistência entre representações. `/debug` reconstrói a ordem de uma falha intermitente.
-- `/document` distingue resultado observado, hipótese e limitação conhecida.
-- O registro opcional aceita `mode`, `next_mode`, `question_id`, `evidence` e `depends_on`. O adaptador lê eventos anteriores e pede esclarecimento quando a decisão ou o próximo modo estão incompletos. Atualize o leitor antes de enviar campos novos.
+- `/scope` separated product decisions from visual choices. `/workflow` identified where to resume and which risks to consider.
+- `/audit` and `/sync` distinguished active flows from outdated examples. `/architect` considered expected volume, the cost of failure, conditions that could change and the effects on related records.
+- `/design` and `/develop` addressed uncertain responses, recent drafts, accessibility, account switching and alternatives to gestures or 3D. Tutorials used isolated practice or static instructions.
+- `/check` presented its four modes in the language of the request. `/test` covered risky scenarios and checked that different views of the same data agreed. `/debug` reconstructed the sequence of events behind intermittent failures.
+- `/document` distinguished observed outcomes, hypotheses and known limitations.
+- The optional run log added `mode`, `next_mode`, `question_id`, `evidence` and `depends_on`. The adapter could read older events and ask for clarification when a decision or the next mode was unclear. Update the reader before sending the new fields.
 
 ## 1.0.0
 
-Primeira versão do Agentic Skills, com os dez comandos derivados do JS Mastery, `/design` e registro opcional de execução.
+The first release of Agentic Skills included ten commands derived from JS Mastery, the new `/design` command and an optional run log.

@@ -1,4 +1,4 @@
 interface:
   display_name: "Check"
-  short_description: "Verificar execução, revisar código ou conferir controles"
-  default_prompt: "Use $check para verificar o fluxo, revisar mudanças ou conferir controles de uma área. Em redesign, compare antes e depois e identifique a unidade verificada."
+  short_description: "Verify behavior, review code or assess existing controls"
+  default_prompt: "Use $check to show me the four verification and review options. Wait for my choice. If I ask to verify a redesign, compare the pilot or wave with the baseline."
